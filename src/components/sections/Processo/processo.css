@@ -1,0 +1,171 @@
+/* Processo — BEM. Padrão: 1 coluna / 2×2. Com .is-strip (desktop com movimento): faixa horizontal. */
+.processo {
+  background-color: var(--surface);
+  color: var(--text);
+  padding-bottom: var(--section-gap);
+}
+.processo__head {
+  padding-bottom: var(--heading-gap);
+}
+.processo__track {
+  display: grid;
+  gap: 2.5rem var(--gutter);
+}
+@media (min-width: 40rem) {
+  .processo__track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .processo__step:nth-of-type(4n + 3) {
+    margin-top: 6rem; /* alturas alternadas: 2ª e 4ª etapas (os conectores também são <li>) */
+  }
+}
+.processo__connector {
+  display: none;
+}
+.processo__card {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background-color: var(--canvas);
+  isolation: isolate;
+}
+.processo__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+.processo__media.media-placeholder {
+  aspect-ratio: auto;
+}
+.processo__media .media-placeholder__label {
+  top: 1rem;
+  bottom: auto;
+}
+/* Scrim inferior (imagem → fundo) para a legenda */
+.processo__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, var(--canvas) 0%, var(--scrim) 35%, transparent 65%);
+}
+/* Número da etapa na legenda, sobre o scrim (os 35% de baixo da imagem ficam vazios de propósito).
+   Antes ficava no canto de cima em 160px e cobria o objeto da imagem (04/12/2026). */
+.processo__number {
+  display: block;
+  width: fit-content;
+  margin-bottom: 0.75rem;
+  color: var(--text);
+  font-size: clamp(2.5rem, 3.5vw, 3.5rem);
+}
+/* Troca direta (sem crossfade): nunca dois halos acesos ao mesmo tempo */
+.processo__glow {
+  inset: -20%;
+  opacity: 0;
+}
+.processo__caption {
+  position: absolute;
+  left: 1.5rem;
+  right: 1.5rem;
+  bottom: 1.5rem;
+}
+.processo__receives {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+.processo__receives-label {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ---- Faixa horizontal (desktop com movimento) ---- */
+.processo.is-strip .processo__pin {
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.processo.is-strip .processo__head {
+  padding-bottom: 0;
+}
+.processo.is-strip .processo__track {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  width: max-content;
+  padding-top: calc(var(--header-h) + 1rem);
+  will-change: transform;
+}
+.processo.is-strip .processo__step {
+  width: min(24rem, 27vw);
+  flex: none;
+  margin-top: 0;
+}
+.processo.is-strip .processo__step:nth-of-type(4n + 3) {
+  margin-top: 6rem;
+}
+.processo.is-strip .processo__connector {
+  display: block;
+  flex: none;
+  width: clamp(4rem, 8vw, 9rem);
+  align-self: flex-start;
+  margin-top: calc(min(24rem, 27vw) * 4 / 6 + 3rem);
+}
+.processo__bar {
+  display: block;
+  height: 8px;
+  background-color: var(--accent);
+  transform-origin: left center;
+}
+.processo.is-strip.is-pinned .processo__step.is-active .processo__glow {
+  opacity: 1;
+}
+.processo.is-strip .processo__step:not(.is-active) .processo__number {
+  color: var(--text-secondary);
+}
+
+/* Card em destaque (09/12/2026): nos inativos, só a IMAGEM perde cor e escurece (no desktop, também um
+   desfoque leve). O texto não muda: desfocar ou apagar texto derrubaria leitura e contraste. */
+.processo.is-strip .processo__media {
+  transition: filter var(--dur-reveal) var(--ease-out-quart);
+}
+.processo.is-strip .processo__step:not(.is-active) .processo__media {
+  filter: saturate(0.15) brightness(0.6);
+}
+@media (min-width: 64rem) {
+  .processo.is-strip .processo__step:not(.is-active) .processo__media {
+    filter: saturate(0.15) brightness(0.6) blur(2px);
+  }
+}
+
+/* ---- Faixa horizontal no celular (caminho B, 30/11/2026): cards largos, um por vez no centro ---- */
+@media (max-width: 63.99rem) {
+  /* Card estreito: o número vai na mesma linha do título, para a legenda não subir sobre o objeto */
+  .processo__caption {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    column-gap: 0.75rem;
+  }
+  .processo__caption > p {
+    grid-column: 1 / -1;
+  }
+  .processo__number {
+    margin-bottom: 0;
+    font-size: 2.25rem;
+  }
+  .processo.is-strip .processo__step {
+    width: min(20rem, 74vw);
+  }
+  .processo.is-strip .processo__step:nth-of-type(4n + 3) {
+    margin-top: 2.5rem;
+  }
+  .processo.is-strip .processo__connector {
+    width: 12vw;
+    margin-top: calc(min(20rem, 74vw) * 4 / 6 + 2rem);
+  }
+}

@@ -1,0 +1,18 @@
+---
+/**
+ * Rótulo de seção (design system: label): Plex Mono 12px, caixa alta, ponto roxo de 6px.
+ * `muted` = contador ou metadado em text-secondary, sem ponto ("01 DE 09").
+ */
+interface Props {
+  as?: 'p' | 'span' | 'div';
+  muted?: boolean;
+  class?: string;
+  id?: string;
+  [key: string]: unknown;
+}
+const { as: Tag = 'p', muted = false, class: className, id, ...rest } = Astro.props;
+---
+
+<Tag id={id} class:list={['eyebrow type-eyebrow', muted && 'eyebrow--muted', className]} {...rest}>
+  <slot />
+</Tag>

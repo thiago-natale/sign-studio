@@ -1,0 +1,47 @@
+---
+/**
+ * Transição Dual S (script §7.11, do v1, no contrato initMotion). Decorativa (aria-hidden), sem texto.
+ * O símbolo oficial cresce em escala uniforme (sem rotação, distorção ou corte) até a superfície escura
+ * cobrir a tela, do tema claro (Perguntas) para o escuro (Contato). A área criativa mantém o roxo #8D54FC.
+ * Só no desktop com movimento (pin +=100%); no celular e com movimento reduzido ela não aparece e a troca
+ * de tema é direta (o Contato entra com fade de 150ms).
+ *
+ * O símbolo é um SVG inline (paths do arquivo oficial, sem redesenho) e a ampliação acontece DENTRO do
+ * SVG (atributo transform do grupo): o navegador redesenha o vetor a cada quadro e ele fica nítido em
+ * qualquer escala. Antes era uma máscara CSS ampliada por transform: scale, que esticava um bitmap
+ * de ~248px e pixelava (correção de 26/11/2026).
+ */
+import symbolRaw from '@/assets/brand/sign-studio-symbol-positive.svg?raw';
+import './transicaoDualS.css';
+
+const pick = (re: RegExp): string => {
+  const m = symbolRaw.match(re);
+  if (!m) throw new Error('TransicaoDualS: camada não encontrada no SVG do símbolo');
+  return m[1];
+};
+const viewBox = pick(/viewBox="([^"]+)"/)
+  .split(/\s+/)
+  .map(Number);
+const inner = pick(/<g transform="([^"]+)">/);
+const fillD = pick(/<path id="creative-fill" fill="[^"]+" d="([^"]+)"/);
+const structureD = pick(/<path id="structure" fill="[^"]+" d="([^"]+)"/);
+const [, , symbolW, symbolH] = viewBox;
+---
+
+<!-- data-theme: a header lê o tema da seção sob ela. Começa claro (fundo das Perguntas) e o motion troca
+     para escuro quando o símbolo já cobre a tela (transicaoDualS.motion.ts). -->
+<div class="transicao" aria-hidden="true" data-theme="light" data-motion-section="transicao">
+  <div class="transicao__stage" data-motion="stage">
+    <svg class="transicao__svg" width="100%" height="100%" focusable="false" data-symbol-w={symbolW} data-symbol-h={symbolH}>
+      <rect class="transicao__light" width="100%" height="100%"></rect>
+      <g data-motion="symbol">
+        <g transform={inner}>
+          <!-- A área criativa fica escura por baixo: quando o roxo some, a tela inteira já é Sign Ink -->
+          <path class="transicao__dark" d={fillD}></path>
+          <path class="transicao__dark" d={structureD}></path>
+          <path class="transicao__purple" d={fillD} data-motion="purple"></path>
+        </g>
+      </g>
+    </svg>
+  </div>
+</div>

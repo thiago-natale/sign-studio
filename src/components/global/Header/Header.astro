@@ -1,0 +1,155 @@
+---
+/**
+ * Header flutuante (v3, 09/12/2026; plano em docs/plano-header-flutuante.md).
+ * Pílula compacta de vidro de interface (glass-chrome), centralizada, no modelo da referência (Terminal):
+ * logo horizontal à esquerda, seções no meio e o botão de contato à direita, tudo dentro da barra.
+ * O vidro muda de tom pela seção sob a header: escuro sobre seção clara, claro sobre seção escura
+ * (header.client.ts). Sempre visível.
+ * Serviços tem submenu (os 4 serviços; cada um abre o diálogo do serviço no Manifesto).
+ * Celular (< 1024px): logo à esquerda e "Menu" à direita, que abre uma gaveta lateral de vidro
+ * (modelo da referência Terminal): desliza da direita, lista compacta com setas, botões no pé.
+ * Na home, entra junto com o título da hero (header.client.ts + classe header-intro do BaseLayout).
+ */
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Logo from '@/components/ui/Logo.astro';
+import { brand } from '@/data/brand';
+import { mailtoLink } from '@/data/contact';
+import { anchorHref, anchors, mainNav, primaryCta, serviceHref } from '@/data/navigation';
+import { services } from '@/data/services';
+import './header.css';
+
+interface Props {
+  /** Na home os links são âncoras (#id); nas outras páginas, /#id */
+  onHome?: boolean;
+}
+const { onHome = true } = Astro.props;
+const homeHref = onHome ? '#inicio' : '/';
+const ctaHref = anchorHref(primaryCta.target, onHome);
+const allServices = 'Ver todos os serviços';
+---
+
+<header class="header" data-theme="dark" data-header>
+  <div class="header__frame">
+    <span class="header__wing glass-chrome" aria-hidden="true"></span>
+
+    <a class="header__brand" href={homeHref} aria-label={`${brand.name}, início`}>
+      <Logo variant="horizontal" tone="negative" class="header__logo" decorative />
+    </a>
+
+    <nav class="header__nav" aria-label="Principal">
+      <ul class="header__list">
+        {mainNav.map((item) =>
+          'submenu' in item ? (
+            <li class="header__drop" data-drop>
+              <button type="button" class="header__link header__drop-btn" aria-expanded="false" aria-controls="sub-servicos" data-drop-btn>
+                {item.label}
+                <Icon name="caret-down" class="header__caret size-3.5" />
+              </button>
+              <div id="sub-servicos" class="header__drop-panel glass-chrome" data-drop-panel>
+                <ul class="header__sub">
+                  <li>
+                    <a class="header__sub-link header__sub-link--all" href={anchorHref(anchors.servicosLista, onHome)}>
+                      {allServices}
+                      <Icon name="arrow-right" class="size-4" />
+                    </a>
+                  </li>
+                  {services.map((sv) => (
+                    <li>
+                      <a class="header__sub-link" href={serviceHref(sv.id, onHome)} data-service-link={sv.id}>
+                        <Icon name={`servico-${sv.id}`} class="header__sub-icon size-5" />
+                        {sv.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ) : (
+            <li>
+              <a class="header__link" href={anchorHref(item.id, onHome)}>
+                {item.label}
+              </a>
+            </li>
+          ),
+        )}
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      <Button href={ctaHref} size="sm" class="header__cta">
+        {primaryCta.shortLabel}
+      </Button>
+      <button type="button" class="header__menu-btn" aria-haspopup="dialog" aria-controls="menu-movel" aria-expanded="false" data-menu-open>
+        <span>Menu</span>
+        <span class="burger" aria-hidden="true"><span></span><span></span></span>
+      </button>
+    </div>
+  </div>
+
+  <dialog id="menu-movel" class="menu glass-chrome" aria-label="Menu" data-menu>
+    <div class="menu__inner">
+      <div class="menu__top">
+        <a class="header__brand" href={homeHref} aria-label={`${brand.name}, início`} data-menu-link>
+          <Logo variant="horizontal" tone="negative" class="header__logo" decorative />
+        </a>
+        <button type="button" class="menu__close" data-menu-close>
+          <span>Fechar</span>
+          <Icon name="x" class="menu__close-icon size-5" />
+        </button>
+      </div>
+
+      <nav class="menu__nav" aria-label="Principal (celular)">
+        <ul class="menu__list">
+          {mainNav.map((item, i) =>
+            'submenu' in item ? (
+              <li class="menu__item" style={`--i: ${i}`}>
+                <button type="button" class="menu__link" aria-expanded="false" aria-controls="menu-sub-servicos" data-menu-sub-btn>
+                  {item.label}
+                  <Icon name="caret-down" class="menu__chev menu__chev--down size-4" />
+                </button>
+                <div id="menu-sub-servicos" class="menu__sub" data-menu-sub>
+                  <ul class="menu__sub-list">
+                    <li>
+                      <a class="menu__sub-link" href={anchorHref(anchors.servicosLista, onHome)} data-menu-link>
+                        {allServices}
+                      </a>
+                    </li>
+                    {services.map((sv) => (
+                      <li>
+                        <a class="menu__sub-link" href={serviceHref(sv.id, onHome)} data-menu-link data-service-link={sv.id}>
+                          {sv.name}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ) : (
+              <li class="menu__item" style={`--i: ${i}`}>
+                <a class="menu__link" href={anchorHref(item.id, onHome)} data-menu-link>
+                  {item.label}
+                  <Icon name="caret-right" class="menu__chev size-4" />
+                </a>
+              </li>
+            ),
+          )}
+        </ul>
+      </nav>
+
+      <div class="menu__foot">
+        <Button href={ctaHref} class="menu__btn" data-menu-link>
+          {primaryCta.shortLabel}
+        </Button>
+        <Button href={mailtoLink()} variant="glass" iconEnd="arrow-up-right" class="menu__btn">
+          Enviar um e-mail
+        </Button>
+      </div>
+    </div>
+  </dialog>
+</header>
+
+<script>
+  import { initHeader } from './header.client';
+  initHeader();
+</script>

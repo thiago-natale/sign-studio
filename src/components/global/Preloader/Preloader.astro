@@ -1,0 +1,193 @@
+---
+/**
+ * Preloader v3 — "Two S. One Identity" (exceção do README). Coreografia da v2 do projeto anterior
+ * (GSAP, ~2,8 s), refeita em CSS puro e comprimida para ~2,1 s + 0,7 s de cortina:
+ *   Origem (ponto roxo) → Emergência (traço-guia na linha central do 1º S; o contorno acompanha a ponta)
+ *   → Formação (área roxa a partir da cauda) → Estruturação (guias a 45° + faces do 2º S encaixam)
+ *   → Conexão (faixa diagonal da junção) → Resolução (símbolo íntegro) → cortina sobe.
+ * Indicador 0–100% em CSS (@property), sem JS por quadro. Sem GSAP: roda antes do bundle de animações
+ * e não pesa no LCP. Só na primeira visita da sessão e sem movimento reduzido (decidido no <head>, BaseLayout).
+ * O fim da formação espera as fontes (máx. +600 ms); "Pular introdução" e Esc encerram na hora.
+ * sign:preloader-done sai no INÍCIO da cortina: o hero entra enquanto ela sobe (motion/reveal.ts).
+ * Geometria: camadas oficiais (sign-studio-symbol-layers-positive.svg), nas cores da versão negativa
+ * (estrutura branca, roxo #8D54FC). Só máscaras, recortes e guias temporárias — nenhum redesenho.
+ */
+import raw from '@/assets/brand/sign-studio-symbol-layers-positive.svg?raw';
+import centerline from '@/assets/brand/symbol-centerline.json';
+import { smoothPath, type Pt } from '@/lib/svg';
+import { EVENTS, PRELOADER_KEY } from '@/scripts/motion/config';
+import './preloader.css';
+
+const pick = (re: RegExp): string => {
+  const m = raw.match(re);
+  if (!m) throw new Error('Preloader: camada não encontrada no SVG do símbolo');
+  return m[1];
+};
+const groupTransform = pick(/<g transform="([^"]+)">/);
+const structureD = pick(/<path id="structure-source" d="([^"]+)"/);
+const fillD = pick(/<path id="creative-fill" fill="[^"]+" d="([^"]+)"/);
+const cutCreative = pick(/<clipPath id="cut-creative"[^>]*><path d="([^"]+)"/);
+const cutTechnology = pick(/<clipPath id="cut-technology"[^>]*><path d="([^"]+)"/);
+
+const STRUCT = '#FFFFFF';
+const PURPLE = '#8D54FC';
+
+/* Linha central do 1º S. Um ponto a cada dois basta para máscaras de 40–64 de espessura (metade do HTML). */
+const thin = (pts: Pt[]): Pt[] => pts.filter((_, i) => i % 2 === 0 || i === pts.length - 1);
+const main = thin(centerline.main as Pt[]);
+const inner = thin(centerline.inner as Pt[]);
+const mainD = smoothPath(main);
+const innerD = smoothPath(inner);
+const origin = main[0];
+const tail = main[main.length - 1];
+
+/* 2º S: centro do anel octogonal e setores de 45° centrados em cada face */
+const C: Pt = [694, 438.5];
+const R = 520;
+const rad = (deg: number) => (deg * Math.PI) / 180;
+const sector = (deg: number) => {
+  const a1 = rad(deg - 22.5);
+  const a2 = rad(deg + 22.5);
+  const p = (a: number) => `${(C[0] + R * Math.cos(a)).toFixed(1)} ${(C[1] + R * Math.sin(a)).toFixed(1)}`;
+  return `M${C[0]} ${C[1]}L${p(a1)}L${p(a2)}Z`;
+};
+const faces = [270, 315, 0, 45, 90, 135].map((deg, i) => ({
+  deg,
+  d: sector(deg),
+  style: `--i:${i};--dx:${(Math.cos(rad(deg)) * 26).toFixed(1)}px;--dy:${(Math.sin(rad(deg)) * 26).toFixed(1)}px`,
+}));
+/* Braço diagonal (setores de 180° e 225°): a faixa de junção, revelada na conexão */
+const armD = `${sector(180)}${sector(225)}`;
+const armAxis = 'M690 250L470 500';
+
+/* Guias de construção (faces medidas no vetor mestre) */
+const guides = [
+  'M560 289.8H930',
+  'M560 587.3H930',
+  'M854 230V650',
+  'M534 230V650',
+  'M694 230V650',
+  'M500 438.5H930',
+  'M713 250L914 451',
+  'M914 417L704 627',
+  'M675 250L470 455',
+  'M576 627L470 521',
+];
+---
+
+<div class="preloader" data-theme="dark" data-preloader>
+  <div class="preloader__stage">
+    <svg class="preloader__symbol" viewBox="-80 -60 920 504" aria-hidden="true" focusable="false">
+      <defs>
+        <path id="pl-structure" d={structureD}></path>
+        <clipPath id="pl-cut-creative" clipPathUnits="userSpaceOnUse"><path d={cutCreative}></path></clipPath>
+        <clipPath id="pl-cut-technology" clipPathUnits="userSpaceOnUse"><path d={cutTechnology}></path></clipPath>
+        {faces.map((f) => <clipPath id={`pl-face-${f.deg}`} clipPathUnits="userSpaceOnUse"><path d={f.d}></path></clipPath>)}
+        <clipPath id="pl-arm" clipPathUnits="userSpaceOnUse"><path d={armD}></path></clipPath>
+        <mask id="pl-m-contour" maskUnits="userSpaceOnUse" x="0" y="100" width="1000" height="700">
+          <path class="pl-draw pl-m-main" d={mainD} stroke-width="64" pathLength="1"></path>
+          <path class="pl-draw pl-m-inner" d={innerD} stroke-width="40" pathLength="1"></path>
+        </mask>
+        <mask id="pl-m-fill" maskUnits="userSpaceOnUse" x="0" y="100" width="1000" height="700">
+          <circle class="pl-m-fill" cx={tail[0]} cy={tail[1]} r="320" fill="#fff"></circle>
+        </mask>
+        <mask id="pl-m-arm" maskUnits="userSpaceOnUse" x="0" y="100" width="1000" height="700">
+          <path class="pl-draw pl-m-arm" d={armAxis} stroke-width="150" stroke-linecap="butt" pathLength="1"></path>
+        </mask>
+      </defs>
+
+      <g transform={groupTransform}>
+        <!-- Guias de construção (temporárias) -->
+        <g class="pl-guides" stroke={STRUCT} stroke-width="2.4" fill="none">
+          {guides.map((d, i) => <path class="pl-guide" d={d} pathLength="1" style={`--i:${i}`}></path>)}
+        </g>
+
+        <!-- Montagem -->
+        <g class="pl-assembly">
+          <g mask="url(#pl-m-fill)"><path fill={PURPLE} d={fillD}></path></g>
+          <g mask="url(#pl-m-contour)">
+            <g clip-path="url(#pl-cut-creative)"><use href="#pl-structure" fill={STRUCT}></use></g>
+          </g>
+          {
+            faces.map((f) => (
+              <g class="pl-face" style={f.style}>
+                <g clip-path={`url(#pl-face-${f.deg})`}>
+                  <g clip-path="url(#pl-cut-technology)">
+                    <use href="#pl-structure" fill={STRUCT} />
+                  </g>
+                </g>
+              </g>
+            ))
+          }
+          <g mask="url(#pl-m-arm)">
+            <g clip-path="url(#pl-arm)">
+              <g clip-path="url(#pl-cut-technology)"><use href="#pl-structure" fill={STRUCT}></use></g>
+            </g>
+          </g>
+          <!-- Traço-guia roxo (temporário) e ponto de origem -->
+          <path class="pl-draw pl-trace" d={mainD} stroke={PURPLE} stroke-width="10" pathLength="1"></path>
+          <circle class="pl-origin" cx={origin[0]} cy={origin[1]} r="9" fill={PURPLE}></circle>
+        </g>
+
+        <!-- Símbolo íntegro: estado final -->
+        <g class="pl-final">
+          <path fill={PURPLE} d={fillD}></path>
+          <use href="#pl-structure" fill={STRUCT}></use>
+        </g>
+      </g>
+    </svg>
+
+    <div class="preloader__progress" aria-hidden="true">
+      <span class="preloader__pct"></span>
+      <span class="preloader__track"><span class="preloader__bar"></span></span>
+    </div>
+  </div>
+  <p class="sr-only" role="status">Carregando Sign Studio</p>
+  <button type="button" class="preloader__skip" data-preloader-skip>Pular introdução</button>
+</div>
+
+<script is:inline define:vars={{ key: PRELOADER_KEY, doneEvent: EVENTS.preloaderDone }}>
+  (function () {
+    var root = document.documentElement;
+    var el = document.querySelector('[data-preloader]');
+    if (!el || !root.classList.contains('has-preloader')) return;
+    var leaving = false;
+    var cap;
+
+    function remove() {
+      if (el.isConnected) el.remove();
+    }
+    // Cortina: libera a página no início (o hero entra enquanto ela sobe) e remove o painel no fim
+    function leave() {
+      if (leaving) return;
+      leaving = true;
+      clearTimeout(cap);
+      document.removeEventListener('keydown', onKey);
+      if (el.contains(document.activeElement)) document.activeElement.blur();
+      el.classList.add('is-leaving');
+      try {
+        sessionStorage.setItem(key, '1');
+      } catch (e) {}
+      root.classList.remove('has-preloader');
+      root.dataset.preloaderDone = 'true';
+      document.dispatchEvent(new CustomEvent(doneEvent));
+      el.addEventListener('animationend', function (e) {
+        if (e.target === el) remove();
+      });
+      setTimeout(remove, 1500); // segurança
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') leave();
+    }
+
+    // Fim da formação: sai assim que as fontes estiverem prontas (o título do hero depende delas)
+    el.querySelector('.pl-final').addEventListener('animationend', function () {
+      var fonts = document.fonts && document.fonts.ready;
+      if (!fonts) return leave();
+      Promise.race([fonts, new Promise((r) => setTimeout(r, 600))]).then(leave, leave);
+    });
+    el.querySelector('[data-preloader-skip]').addEventListener('click', leave);
+    document.addEventListener('keydown', onKey);
+    cap = setTimeout(leave, 3500); // segurança: aba em segundo plano, animação interrompida
+  })();
+</script>

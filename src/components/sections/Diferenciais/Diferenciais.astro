@@ -1,0 +1,50 @@
+---
+/**
+ * Seção 6 · Diferenciais (script §7.8). Tema escuro, canvas. O descanso entre dois momentos fortes:
+ * cabeçalho central, 4 colunas sem card separadas por linhas, ícones próprios de 40px e os
+ * 4 compromissos com check. Sem brilho. Operação de movimento: entrada em sequência.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { anchors } from '@/data/navigation';
+import { diferenciais } from './diferenciais';
+import './diferenciais.css';
+---
+
+<section
+  id={anchors.diferenciais}
+  class="diferenciais section-y content-x"
+  data-theme="dark"
+  aria-labelledby="diferenciais-title"
+  data-motion-section="diferenciais"
+>
+  <SectionHeading
+    id="diferenciais-title"
+    title={diferenciais.title}
+    lead={diferenciais.lead}
+    align="center"
+    class="diferenciais__heading"
+  />
+
+  <ul class="diferenciais__cols">
+    {diferenciais.pilares.map((p) => (
+      <li class="diferenciais__col" data-motion="col">
+        <Icon name={p.icon} class="diferenciais__icon" />
+        <h3 class="type-panel mt-6">{p.title}</h3>
+        <p class="type-body mt-3 text-fg-secondary">{p.text}</p>
+      </li>
+    ))}
+  </ul>
+
+  <div class="diferenciais__commitments">
+    <h3 class="sr-only">{diferenciais.compromissosLabel}</h3>
+    <ul class="diferenciais__list">
+      {diferenciais.compromissos.map((c) => (
+        <li class="diferenciais__commitment type-eyebrow" data-motion="commitment">
+          <Icon name="check" class="size-4" />
+          {c}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

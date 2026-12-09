@@ -1,0 +1,73 @@
+---
+/**
+ * Seção 7 · Estúdio (script §7.9). Tema escuro. A figura recortada (estudio-figura v7g, com alfa) fica sobre o fundo da seção e a
+ * palavra gigante "SIGN STUDIO" (Goldman, type-wordmark) passa NA FRENTE dela.
+ * No desktop é uma tela só (08/12/2026): o conteúdo fica por cima do palco. Título em caixa alta em cima, à
+ * esquerda; os textos e o botão principal na coluna da direita, ao lado do rosto. (A frase com as etapas e a
+ * garantia saiu em 08/12/2026: o Processo e as Perguntas já dizem isso.) No celular, o conteúdo vem antes do palco. Vidro: nenhum. Brilho: o da imagem;
+ * o botão só brilha no hover.
+ * Efeito negativo: a palavra é cheia fora da pedra e só contorno sobre ela; as duas camadas usam a silhueta da
+ * pedra (public/images/estudio-silhueta-v7g-2k.png, o alfa opaco do recorte em 2000px) como máscara. Colada na base e na cor da seção seguinte, ela se
+ * funde nela.
+ * Operação de movimento: a palavra sobe com a rolagem (scrub leve).
+ * Com vídeo (V2 em prompts-imagens.md, 09/12/2026): a névoa forma o busto quando a seção entra; no fim, o vídeo some
+ * sobre a imagem idêntica e "SIGN STUDIO" sobe da base. O vídeo só entra no HTML quando o arquivo existe em public/video.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import Button from '@/components/ui/Button.astro';
+import Media from '@/components/ui/Media.astro';
+import { brand } from '@/data/brand';
+import { anchorHref, anchors } from '@/data/navigation';
+import { estudio } from './estudio';
+import './estudio.css';
+
+const VIDEO = '/video/estudio-v7';
+const hasVideo = fs.existsSync(path.join(process.cwd(), 'public', `${VIDEO}.mp4`));
+---
+
+<section id={anchors.estudio} class="estudio" data-theme="dark" aria-labelledby="estudio-title" data-motion-section="estudio">
+  <div class="estudio__content content-x section-y">
+    <h2 id="estudio-title" class="estudio__title type-section" data-motion="title">
+      {estudio.titleLines.map((l, i) => (
+        <>
+          {l}
+          {i < estudio.titleLines.length - 1 && <br />}
+        </>
+      ))}
+    </h2>
+
+    <div class="estudio__text" data-motion="text">
+      {estudio.paragraphs.map((p, i) => (
+        <p class:list={['type-small', i === 0 ? 'estudio__opener' : 'text-fg-secondary']}>{p}</p>
+      ))}
+      <Button href={anchorHref(anchors.contato)} class="mt-4">
+        {estudio.ctaLabel}
+      </Button>
+    </div>
+  </div>
+
+  <div class="estudio__stage" aria-hidden="true">
+    <!-- Efeito negativo: a palavra cheia fora da pedra e só o contorno sobre ela (as duas camadas usam a silhueta da pedra) -->
+    <div class="estudio__layer estudio__layer--fill">
+      <p class="estudio__word type-wordmark" data-motion="word">{brand.name}</p>
+    </div>
+    <div class="estudio__layer estudio__layer--outline">
+      <p class="estudio__word estudio__word--outline type-wordmark" data-motion="word">{brand.name}</p>
+    </div>
+    <Media id="estudio-figura" sizes="100vw" widths={[960, 1440, 1920, 2880]} class="estudio__figure" />
+    {hasVideo && (
+      <video
+        class="estudio__video"
+        muted
+        playsinline
+        preload="none"
+        aria-hidden="true"
+        tabindex="-1"
+        data-estudio-video
+        data-src={VIDEO}
+        data-poster={`${VIDEO}-poster.webp`}
+      ></video>
+    )}
+  </div>
+</section>

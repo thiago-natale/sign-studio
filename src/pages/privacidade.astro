@@ -1,0 +1,11 @@
+---
+/** Política de privacidade (texto em data/legal.ts). */
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import LegalContent from '@/components/sections/LegalContent/LegalContent.astro';
+import { legal, privacyPolicy } from '@/data/legal';
+import { pages } from '@/data/seo';
+---
+
+<SiteLayout page="privacidade">
+  <LegalContent title={pages.privacidade.name} updated={legal.privacyUpdated} sections={privacyPolicy} />
+</SiteLayout>

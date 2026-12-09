@@ -1,0 +1,150 @@
+---
+/**
+ * Seção 2 · Manifesto + 4 serviços (script §7.4). Tema claro, canvas.
+ * Manifesto centralizado em display-l com 2 pílulas de imagem entre as palavras. Cada palavra é um
+ * <span> renderizado no servidor (o texto real está sempre no DOM, sem depender de split).
+ * 4 cards desencontrados; o clique abre um <dialog> com os detalhes e o WhatsApp daquele serviço.
+ * Operação de movimento: o texto acende palavra por palavra com a rolagem (scrub, sem pin).
+ */
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Media from '@/components/ui/Media.astro';
+import Tag from '@/components/ui/Tag.astro';
+import { brand } from '@/data/brand';
+import { messages, whatsappLink } from '@/data/contact';
+import { anchors } from '@/data/navigation';
+import { leadTimeLabel, serviceById, servicesClosing } from '@/data/services';
+import { manifesto } from './manifesto';
+import './manifesto.css';
+
+// Palavras do manifesto, com as pílulas inseridas depois das palavras configuradas
+const words = brand.manifesto.statement.split(/\s+/);
+const pillAfter = new Map<string, (typeof manifesto.pills)[number]>(manifesto.pills.map((p) => [p.afterWord, p]));
+const tokens = words.flatMap((w) => {
+  const clean = w.replace(/[.,:;]$/, '');
+  const pill = pillAfter.get(clean);
+  return pill ? [{ word: w }, { pill }] : [{ word: w }];
+});
+const cards = manifesto.cards.map((c) => ({ ...c, s: serviceById(c.service) }));
+---
+
+<section
+  id={anchors.servicos}
+  class="manifesto section-y-xl"
+  data-anchor-to="[data-motion='statement']"
+  data-anchor-align="0.75"
+  data-theme="light"
+  aria-labelledby="manifesto-title"
+  data-motion-section="manifesto"
+>
+  <div class="manifesto__intro content-x">
+    <h2 id="manifesto-title" class="manifesto__text type-display-l" data-motion="statement">
+      {tokens.map((t) =>
+        'word' in t ? (
+          <span class="manifesto__word" data-motion="word">
+            {t.word}{' '}
+          </span>
+        ) : (
+          <span class="manifesto__pill" aria-hidden="true">
+            <Media id={t.pill.media} sizes="120px" widths={[240, 480]} decorative class="manifesto__pill-media" />{' '}
+          </span>
+        ),
+      )}
+    </h2>
+    <p class="manifesto__belief type-body text-fg-secondary" data-motion="belief">
+      {brand.manifesto.belief}
+    </p>
+  </div>
+
+  <div id={anchors.servicosLista} class="manifesto__cards content-x">
+    <h3 class="sr-only">{manifesto.cardsLabel}</h3>
+    <ul class="manifesto__grid" data-motion="cards">
+      {cards.map((c) => (
+        <li class="manifesto__item" style={`--card-offset: ${c.offset}px`} data-motion="card">
+          <button
+            type="button"
+            class:list={['service-card', `service-card--${c.surface}`]}
+            data-theme={c.surface === 'raised' ? 'light' : 'dark'}
+            aria-haspopup="dialog"
+            aria-controls={`servico-${c.s.id}`}
+            data-service-open={c.s.id}
+          >
+            {c.surface === 'image' && c.media && (
+              <Media
+                id={c.media}
+                sizes="(min-width: 64rem) 25vw, (min-width: 40rem) 50vw, 100vw"
+                widths={[480, 768, 960]}
+                decorative
+                class="service-card__media"
+              />
+            )}
+            <span class="service-card__body">
+              <span class="service-card__bottom">
+                <span class="service-card__top">
+                  <Tag>{c.s.group}</Tag>
+                </span>
+                <span class="service-card__name type-panel">{c.s.name}</span>
+                <span class="service-card__desc type-small">{c.s.description}</span>
+                <span class="service-card__more type-small">
+                  {manifesto.openLabel}
+                  <Icon name="plus" class="size-4" />
+                </span>
+              </span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="manifesto__closing content-x" data-motion="closing">
+    <p class="type-subsection">{servicesClosing.title}</p>
+    <p class="type-small mt-4 text-fg-secondary">{servicesClosing.text}</p>
+  </div>
+
+  {cards.map((c) => (
+    <dialog
+      id={`servico-${c.s.id}`}
+      class="service-dialog"
+      data-theme="light"
+      aria-labelledby={`servico-${c.s.id}-titulo`}
+      data-service-dialog
+    >
+      <div class="service-dialog__inner">
+        <div class="service-dialog__head">
+          <Tag>{c.s.group}</Tag>
+          <button type="button" class="service-dialog__close" data-service-close>
+            <span class="sr-only">{manifesto.dialog.close}</span>
+            <Icon name="x" class="size-5" />
+          </button>
+        </div>
+        <h3 id={`servico-${c.s.id}-titulo`} class="type-subsection mt-6">
+          {c.s.name}
+        </h3>
+        <p class="type-body mt-3 text-fg-secondary">{c.s.description}</p>
+        <dl class="service-dialog__facts">
+          <div>
+            <dt class="type-eyebrow">{manifesto.dialog.makesSense}</dt>
+            <dd class="type-body">{c.s.makesSenseWhen}</dd>
+          </div>
+          <div>
+            <dt class="type-eyebrow">{manifesto.dialog.includes}</dt>
+            <dd class="type-body">{c.s.includes}</dd>
+          </div>
+          <div>
+            <dt class="type-eyebrow">{manifesto.dialog.leadTime}</dt>
+            <dd class="type-body">{leadTimeLabel(c.s)}</dd>
+          </div>
+        </dl>
+        <Button href={whatsappLink(messages.service[c.s.id])} class="mt-8">
+          {manifesto.dialog.cta}
+        </Button>
+      </div>
+    </dialog>
+  ))}
+</section>
+
+<script>
+  import { initManifesto } from './manifesto.client';
+  initManifesto();
+</script>

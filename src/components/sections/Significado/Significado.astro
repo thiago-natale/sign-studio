@@ -1,0 +1,64 @@
+---
+/**
+ * Seção 4 · Significado (script §7.6). Tema escuro, imagem com scrim à esquerda + canvas.
+ * Título à esquerda; 3 momentos numerados à direita e os 3 exemplos. Sem fecho: o conceito da marca fica no manifesto e no rodapé.
+ * Operação de movimento: o item ativo acende com a rolagem (texto em text, número em accent-text
+ * com brilho, o único da tela).
+ */
+import Button from '@/components/ui/Button.astro';
+import Glow from '@/components/ui/Glow.astro';
+import Media from '@/components/ui/Media.astro';
+import { anchorHref, anchors } from '@/data/navigation';
+import { pad2 } from '@/lib/format';
+import { significado } from './significado';
+import './significado.css';
+---
+
+<section
+  id={anchors.significado}
+  class="significado"
+  data-theme="dark"
+  aria-labelledby="significado-title"
+  data-motion-section="significado"
+>
+  <div class="significado__bg" aria-hidden="true">
+    <Media id="significado" sizes="100vw" widths={[960, 1440, 1920, 2880]} decorative class="significado__media" />
+    <span class="significado__scrim"></span>
+  </div>
+
+  <div class="significado__grid content-x section-y">
+    <div class="significado__head" data-sticky>
+      <h2 id="significado-title" class="type-section" data-motion="title">
+        {significado.title}
+      </h2>
+      <Button href={anchorHref(anchors.processo)} variant="glass" iconEnd="arrow-right" class="mt-8">
+        {significado.ctaLabel}
+      </Button>
+    </div>
+
+    <div class="significado__side">
+      <ol class="significado__moments">
+        {significado.momentos.map((m, i) => (
+          <li class:list={['significado__moment', i === 0 && 'is-active']} data-motion="moment">
+            <span class="significado__index glow-host type-eyebrow">
+              <Glow class="significado__glow" />
+              {pad2(i + 1)} · {m.label}
+            </span>
+            <h3 class="type-panel mt-3">{m.title}</h3>
+            <p class="significado__text type-body mt-2">{m.text}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="significado__examples">
+        <p class="sr-only">{significado.examplesLabel}:</p>
+        <ul>
+          {significado.examples.map((e) => (
+            <li class="type-small" data-motion="example">
+              {e}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

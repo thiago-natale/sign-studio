@@ -1,0 +1,1015 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   Sign Studio — estilos globais
+   Ordem: fontes → tokens (@theme) → temas → layout → base → utilitários
+   (@utility) → componentes base (@layer components).
+   Valores: design-system/tokens.json. Forma de implementar: padrão §5.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Fontes locais (OFL, public/fonts): WOFF2, subset latino, só os pesos usados.
+   Geist 500 e Plex Sans 400 têm preload no BaseLayout (primeira dobra).
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/ibm-plex-sans-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/ibm-plex-sans-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/ibm-plex-mono-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Goldman';
+  src: url('/fonts/goldman-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Fallbacks com as métricas de cada fonte (calculadas com @capsizecss/metrics
+   sobre Arial/Courier New): a troca de fonte não mexe no layout (CLS). */
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  size-adjust: 104.76%;
+  ascent-override: 95.94%;
+  descent-override: 28.16%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  size-adjust: 101.17%;
+  ascent-override: 101.32%;
+  descent-override: 27.18%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'IBM Plex Mono Fallback';
+  src: local('Courier New'), local('CourierNewPSMT'), local('Liberation Mono');
+  size-adjust: 99.98%;
+  ascent-override: 102.52%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Goldman Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  size-adjust: 116.64%;
+  ascent-override: 77.16%;
+  descent-override: 25.72%;
+  line-gap-override: 0%;
+}
+
+/* --------------------------------------------------------------------------
+   Tokens fixos (não mudam com o tema) — tokens.json. `static`: todas as variáveis
+   saem no :root, porque o JS (scripts/motion/config.ts e eases.ts) lê breakpoints,
+   curvas e durações daqui — definidos uma única vez.
+   -------------------------------------------------------------------------- */
+@theme static {
+  /* Cores institucionais (manual §02). Primitivas: os componentes usam os semânticos abaixo. */
+  --color-sign-purple: #8d54fc; /* acento gráfico; nunca fundo de seção inteira */
+  --color-sign-ink: #0a0502; /* base escura institucional */
+  --color-pure-white: #ffffff; /* base clara institucional */
+  --color-light-surface: #f7f5fa;
+  --color-dark-surface: #15100d;
+  --color-purple-deep: #7540d8; /* texto/ação roxos no claro: 6,03:1 sobre branco */
+  --color-purple-light: #b99aff; /* texto roxo no escuro: 8,82:1 sobre Sign Ink */
+
+  /* Famílias (01-tipografia): cada uma com um trabalho */
+  --font-display: 'Geist', 'Geist Fallback', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Fallback', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'IBM Plex Mono Fallback', ui-monospace, monospace;
+  --font-brand: 'Goldman', 'Goldman Fallback', 'IBM Plex Sans', sans-serif;
+
+  /* Pontos de quebra (05): 640 / 768 / 1024 / 1280 / 1440. Os mesmos de scripts/motion/config.ts */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 90rem;
+
+  /* Espaçamento: base de 4px (05). O multiplicador do Tailwind já é 4px:
+     space-1 = p-1 (4) · space-2 = p-2 (8) · space-3 = p-3 (12) · space-4 = p-4 (16) ·
+     space-5 = p-6 (24) · space-6 = p-8 (32) · space-7 = p-12 (48) · space-8 = p-16 (64) ·
+     space-9 = p-24 (96) · space-10 = p-32 (128) · space-11 = p-40 (160) · space-12 = p-60 (240). */
+  --spacing: 0.25rem;
+  --container-max: 90rem; /* 1440px */
+
+  /* Raios (04): pílula = ação; 20px = card; 28px = imagem */
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.75rem;
+  --radius-md: 1.25rem;
+  --radius-lg: 1.75rem;
+  --radius-pill: 9999px;
+
+  /* Desfoques (03) */
+  --blur-chrome: 20px; /* vidro de interface (header, menu, botão glass) */
+  --blur-glow: 96px;
+
+  /* Curvas (07) */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1); /* entradas fluidas: títulos, máscaras, halo */
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1); /* montagens precisas: cards, chips, números */
+  --ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1); /* troca de estado, conexões */
+}
+
+/* --------------------------------------------------------------------------
+   Tokens semânticos por tema, expostos como utilitários (bg-canvas, text-fg,
+   border-line…). `inline`: o utilitário lê a variável no próprio elemento,
+   então uma seção com data-theme troca as cores de tudo que está dentro dela.
+   -------------------------------------------------------------------------- */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-fg: var(--text);
+  --color-fg-secondary: var(--text-secondary);
+  --color-fg-faded: var(--text-faded);
+  --color-line: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-glow: var(--glow);
+  --color-scrim: var(--scrim);
+
+  --shadow-float: var(--float);
+}
+
+/* Tema escuro: o principal (README do design system: "escuro conduz, claro respira") */
+:root,
+[data-theme='dark'] {
+  --canvas: #0a0502; /* Sign Ink */
+  --surface: #15100d;
+  --raised: #211916;
+  --text: #f8f5f2; /* 18,67:1 canvas · 17,39:1 surface · 15,91:1 raised */
+  --text-secondary: #b8b3c4; /* 9,93:1 canvas · 9,25:1 surface · 8,46:1 raised */
+  --text-faded: #5c5560; /* SÓ decorativo (2,82:1): o conteúdo real fica legível no DOM */
+  --border: #3b302d;
+  --accent: #8d54fc; /* gráfico, não texto (4,64:1 canvas; só elementos não textuais) */
+  --accent-text: #b99aff; /* texto roxo: 8,82:1 canvas · 8,21:1 surface · 7,51:1 raised */
+  /* Botão principal igual nos dois temas (09/12/2026): o texto e o círculo pretos sobre o roxo claro
+     pesavam; branco sobre #8d54fc não passa (4,37:1), então o roxo escurece para o do tema claro */
+  --action: #7540d8; /* fundo do botão principal: 3,36:1 contra o canvas escuro */
+  --on-action: #ffffff; /* texto sobre action: 6,03:1 */
+  --glow: rgb(141 84 252 / 0.45);
+  --scrim: rgb(10 5 2 / 0.72);
+  --float: 0 32px 64px -24px rgb(0 0 0 / 0.7);
+  /* Botão de vidro no escuro: vidro claro, como a header sobre seção escura */
+  --glass-btn-bg: rgb(255 255 255 / 0.06);
+  --glass-btn-bg-opaque: rgb(255 255 255 / 0.14);
+  --glass-btn-solid: #39333e;
+  --glass-btn-line: rgb(255 255 255 / 0.16);
+  color-scheme: dark;
+}
+
+/* Tema claro: as pausas (manifesto, roleta, FAQ) */
+[data-theme='light'] {
+  --canvas: #ffffff;
+  --surface: #f7f5fa;
+  --raised: #f0edf5;
+  --text: #17141f; /* 18,16:1 canvas · 16,77:1 surface · 15,69:1 raised */
+  --text-secondary: #625d6b; /* 6,37:1 canvas · 5,88:1 surface · 5,50:1 raised */
+  --text-faded: #c9c4d0; /* SÓ decorativo (1,71:1) */
+  --border: #e5e0ea;
+  --accent: #8d54fc;
+  --accent-text: #7540d8; /* 6,03:1 canvas · 5,57:1 surface · 5,21:1 raised */
+  --action: #7540d8;
+  --on-action: #ffffff; /* 6,03:1 */
+  --glow: rgb(141 84 252 / 0.2); /* metade da força no claro (03) */
+  --scrim: rgb(255 255 255 / 0.72);
+  --float: 0 32px 64px -24px rgb(23 20 31 / 0.18);
+  /* Botão de vidro no claro: o vidro escuro de interface */
+  --glass-btn-bg: var(--chrome-bg);
+  --glass-btn-bg-opaque: var(--chrome-bg-opaque);
+  --glass-btn-solid: var(--chrome-solid);
+  --glass-btn-line: var(--chrome-line);
+  color-scheme: light;
+}
+
+/* --------------------------------------------------------------------------
+   Layout, durações e medidas globais
+   -------------------------------------------------------------------------- */
+:root {
+  /* Margem lateral (05): 20px → 40px (≥ 768) → 64px (≥ 1280) */
+  --margin: 1.25rem;
+  /* Linha de texto: margem, com o conteúdo limitado a 1440px e centralizado no ultrawide */
+  --content-px: max(var(--margin), calc((100% - var(--container-max)) / 2));
+  /* Borda de painéis e cards largos (metade da margem) */
+  --section-px: max(calc(var(--margin) / 2), calc((100% - var(--container-max)) / 2 - var(--margin) / 2));
+  /* Padding interno dos painéis: section-px + panel-px = content-px */
+  --panel-px: calc(var(--content-px) - var(--section-px));
+  /* Respiro de seção (05): 96 → 128 → 160px */
+  --section-gap: 6rem;
+  /* Título de seção → conteúdo: 48 → 64px */
+  --heading-gap: 3rem;
+  /* Antes de palavra gigante / manifesto: 160 → 240px */
+  --section-gap-xl: 10rem;
+  --gutter: 1rem;
+
+  /* Durações (07) */
+  --dur-micro: 150ms;
+  --dur-ui: 300ms;
+  --dur-reveal: 800ms;
+  --dur-scene: 1200ms;
+
+  /* Vidro de interface (03, "Dois níveis de vidro"): fixo, não segue o tema. Um degrau acima do fundo
+     escuro (#0a0502) e fio de luz no contorno, para não sumir sobre as seções escuras. */
+  --chrome-bg: rgb(23 20 31 / 0.62); /* mínimo para 4,7:1 do texto claro sobre seção branca */
+  --chrome-solid: #2a2330;
+  /* Com transparência reduzida (decisão de 09/12/2026): o desfoque continua, com o vidro mais opaco */
+  --chrome-bg-opaque: rgb(23 20 31 / 0.86);
+  --chrome-line: rgb(255 255 255 / 0.18);
+  --chrome-edge: inset 0 1px 0 0 rgb(255 255 255 / 0.18);
+  --chrome-text: #f8f5f2;
+  --chrome-text-secondary: #c9c3d3;
+
+  /* Header flutuante (pílula): distância do topo e altura da barra. --header-h é o espaço que ela
+     ocupa no topo, usado em scroll-padding e no respiro das seções. */
+  --header-top: 0.75rem;
+  --header-bar: 3.25rem;
+  --header-h: calc(var(--header-top) + var(--header-bar));
+}
+@media (min-width: 48rem) {
+  :root {
+    --margin: 2.5rem;
+    --section-gap: 8rem;
+    --gutter: 1.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  :root {
+    --header-top: 1rem;
+    --header-bar: 3.5rem;
+    --heading-gap: 4rem;
+    --section-gap-xl: 15rem;
+  }
+}
+@media (min-width: 80rem) {
+  :root {
+    --margin: 4rem;
+    --section-gap: 10rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+@layer base {
+  /* Fonte base fluida: 16px até ~1060px, 17px a partir de ~1500px.
+     Todo o resto é rem, então cresce junto. */
+  html {
+    font-size: clamp(1rem, 0.9rem + 0.15vw, 1.0625rem);
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+    -webkit-text-size-adjust: 100%;
+    background-color: var(--color-sign-ink);
+    /* A barra vertical ocupa sempre o mesmo espaço, mesmo com overflow: hidden (preloader, menu aberto).
+       Sem isso, o preloader tirava a barra, o ScrollTrigger media os pins com 15px a mais e, quando a barra
+       voltava, sobrava rolagem horizontal (Windows/Linux; no Mac a barra é sobreposta e nada muda). */
+    scrollbar-gutter: stable;
+    /* Rede de segurança: nada passa da largura da tela. clip (não hidden) não cria contêiner de rolagem. */
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Uma seção com data-theme repinta o texto de tudo que está dentro dela */
+  [data-theme] {
+    color: var(--text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--on-action);
+  }
+
+  img,
+  svg,
+  video,
+  picture {
+    display: block;
+    max-width: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  dialog {
+    color: inherit;
+  }
+}
+
+/* Movimento reduzido (padrão §6.3, design system §07): sem rolagem suave e
+   transições quase instantâneas. O GSAP tem a versão própria (gentleFade). */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Nada aparece antes do JS (padrão §6.3): a primeira dobra fica oculta até
+   .motion-ready; o BaseLayout libera tudo em 3s se o JS falhar.
+   -------------------------------------------------------------------------- */
+html.js:not(.motion-ready) [data-motion-hero] {
+  visibility: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Utilitários de layout (padrão §5.2)
+   -------------------------------------------------------------------------- */
+@utility section-x {
+  padding-inline: var(--section-px);
+}
+@utility content-x {
+  padding-inline: var(--content-px);
+}
+@utility panel-x {
+  padding-inline: var(--panel-px);
+}
+/* Ritmo vertical: só padding-top */
+@utility section-y {
+  padding-top: var(--section-gap);
+}
+@utility section-y-xl {
+  padding-top: var(--section-gap-xl);
+}
+
+/* --------------------------------------------------------------------------
+   Tipografia (padrão §5.3 + design system §01). clamp() mobile → desktop.
+   -------------------------------------------------------------------------- */
+
+/* heading-1: todo H2 de seção (36 → 64px) */
+@utility type-section {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.25rem, 1.5rem + 3.2vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+/* heading-2: títulos secundários (28 → 40px) */
+@utility type-subsection {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+/* heading-3: card, item, pergunta (20 → 24px) */
+@utility type-panel {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+/* lead: abertura de seção (18 → 20px), até 56 caracteres por linha */
+@utility type-lead {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+  line-height: 1.5;
+  max-width: 56ch;
+}
+/* body: texto corrido (16px), até 68 caracteres */
+@utility type-body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+/* small: notas e descrições (14px) */
+@utility type-small {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+/* label: rótulo em Plex Mono, caixa alta, +8% (12px). O ponto roxo vem do Eyebrow/Tag */
+@utility type-eyebrow {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* button: botões e navegação (15px) */
+@utility type-button {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  line-height: 1;
+  letter-spacing: -0.005em;
+}
+
+/* Exceções tipográficas (README, "Decisões") */
+/* display-xl: só o H1 do hero (56 → 144px), quebra manual */
+@utility type-display-xl {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(3.5rem, 10vw, 9rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+/* display-l: roleta, manifesto, fechos (44 → 96px) */
+@utility type-display-l {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.75rem, 7vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+/* numeral: números do processo (80 → 160px) */
+@utility type-numeral {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(5rem, 11vw, 10rem);
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+/* wordmark-giant: "SIGN STUDIO" da seção Estúdio, em Goldman, largura da tela (até 240px) */
+@utility type-wordmark {
+  font-family: var(--font-brand);
+  font-weight: 400;
+  font-size: clamp(3rem, 14vw, 15rem); /* "SIGN STUDIO" mede 7em em Goldman: 14vw ≈ largura da tela */
+  line-height: 0.85;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Medidas de leitura */
+@utility measure-body {
+  max-width: 68ch;
+}
+@utility measure-lead {
+  max-width: 56ch;
+}
+
+/* ==========================================================================
+   Componentes base (padrão §5.4): variantes e tamanhos só trocam variáveis.
+   Idênticos às prévias de design-system/components/.
+   ========================================================================== */
+@layer components {
+  /* Ícone: 1em por padrão, cor do texto */
+  .icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+  }
+
+  /* ---------------------------------------------------------------- Botão */
+  .btn {
+    --btn-h: 3.25rem; /* 52px: alvo de toque do README do Button */
+    --btn-pad: 0.375rem; /* 6px: o círculo encosta na borda da pílula */
+    --btn-icon: calc(var(--btn-h) - 2 * var(--btn-pad));
+    --btn-bg: transparent;
+    --btn-fg: var(--text);
+    --btn-line: transparent;
+    --btn-icon-bg: transparent;
+    --btn-icon-fg: currentColor;
+    --btn-icon-line: transparent;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: var(--btn-h);
+    padding: var(--btn-pad) var(--btn-pad) var(--btn-pad) 1.5rem;
+    border: 1px solid var(--btn-line);
+    border-radius: var(--radius-pill);
+    background-color: var(--btn-bg);
+    color: var(--btn-fg);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 0.9375rem;
+    line-height: 1;
+    letter-spacing: -0.005em;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      box-shadow var(--dur-ui) var(--ease-out-quart),
+      background-color var(--dur-micro) var(--ease-out-quart),
+      border-color var(--dur-micro) var(--ease-out-quart);
+  }
+  /* Área de toque ≥ 44px mesmo no tamanho pequeno */
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((var(--btn-h) - 44px) / 2)) 0;
+  }
+  .btn__icon {
+    display: grid;
+    place-items: center;
+    width: var(--btn-icon);
+    height: var(--btn-icon);
+    flex: none;
+    border: 1px solid var(--btn-icon-line);
+    border-radius: var(--radius-pill);
+    background-color: var(--btn-icon-bg);
+    color: var(--btn-icon-fg);
+  }
+  .btn__icon .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    transition: transform var(--dur-ui) var(--ease-out-quart);
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 3px;
+  }
+  .btn:disabled,
+  .btn[aria-busy='true'] {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Principal: só conversão. No hover/foco, o círculo da seta cresce para a esquerda até cobrir o botão,
+     levando a seta para o centro (referência: WebHub, 09/12/2026), e a seta gira 45° (o giro antigo, em fusão). Sem brilho.
+     O círculo é posicionado à direita; o texto reserva o espaço dele. O texto continua no DOM (leitor de tela). */
+  .btn--primary {
+    --btn-bg: var(--action);
+    --btn-fg: var(--on-action);
+    --btn-icon-bg: var(--on-action);
+    --btn-icon-fg: var(--action);
+    padding-right: calc(var(--btn-icon) + var(--btn-pad) + 0.875rem);
+  }
+  .btn--primary .btn__icon {
+    position: absolute;
+    top: var(--btn-pad);
+    right: var(--btn-pad);
+    height: auto;
+    bottom: var(--btn-pad);
+    transition: width var(--dur-ui) var(--ease-out-quart);
+  }
+  @media (hover: hover) {
+    .btn--primary:hover .btn__icon {
+      width: calc(100% - 2 * var(--btn-pad));
+    }
+    .btn--primary:hover .btn__icon .icon {
+      transform: rotate(45deg);
+    }
+  }
+  .btn--primary:focus-visible .btn__icon {
+    width: calc(100% - 2 * var(--btn-pad));
+  }
+  .btn--primary:focus-visible .btn__icon .icon {
+    transform: rotate(45deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn--primary .btn__icon {
+      transition: none;
+    }
+  }
+
+  /* Secundário: navegação / alternativa */
+  .btn--secondary {
+    --btn-line: var(--border);
+    --btn-icon-line: var(--border);
+  }
+  .btn--secondary:hover {
+    --btn-line: var(--text-secondary);
+  }
+
+  /* Vidro: o botão secundário do site (04, 09/12/2026). Vidro de interface + fio de luz; o tom segue o
+     tema da seção (--glass-btn-*): escuro sobre seção clara, claro sobre seção escura. Texto sempre claro. */
+  .btn--glass {
+    --btn-bg: var(--glass-btn-solid);
+    --btn-fg: var(--chrome-text);
+    --btn-line: var(--glass-btn-line);
+    --btn-icon-line: var(--glass-btn-line);
+    box-shadow: var(--chrome-edge);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .btn--glass {
+      --btn-bg: var(--glass-btn-bg);
+      -webkit-backdrop-filter: blur(var(--blur-chrome)) saturate(180%);
+      backdrop-filter: blur(var(--blur-chrome)) saturate(180%);
+    }
+  }
+  /* Transparência reduzida: mantém o desfoque, com o vidro mais opaco (sem suporte, fica o sólido) */
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    @media (prefers-reduced-transparency: reduce) {
+      .btn--glass {
+        --btn-bg: var(--glass-btn-bg-opaque);
+      }
+    }
+  }
+  .btn--glass:hover,
+  .btn--glass:focus-visible {
+    --btn-line: rgb(255 255 255 / 0.32);
+    --btn-icon-line: rgb(255 255 255 / 0.32);
+  }
+  .btn--glass:hover .btn__icon .icon,
+  .btn--glass:focus-visible .btn__icon .icon {
+    transform: translateX(2px);
+  }
+
+  /* Link: sublinhado de 1px que cresce da esquerda em accent-text */
+  .btn--link {
+    --btn-h: 2.75rem;
+    gap: 0.5rem;
+    padding: 0;
+    border: 0;
+    background:
+      linear-gradient(var(--accent-text), var(--accent-text)) left bottom / 0 1px no-repeat,
+      linear-gradient(var(--border), var(--border)) left bottom / 100% 1px no-repeat;
+    border-radius: 0;
+    transition: background-size var(--dur-ui) var(--ease-out-quart);
+  }
+  .btn--link:hover,
+  .btn--link:focus-visible {
+    background-size:
+      100% 1px,
+      100% 1px;
+  }
+  .btn--link .btn__icon {
+    width: auto;
+    height: auto;
+    border: 0;
+  }
+  .btn--link .btn__icon .icon {
+    width: 1rem;
+    height: 1rem;
+  }
+  .btn--link:hover .btn__icon .icon {
+    transform: translateX(3px);
+  }
+
+  .btn--sm {
+    --btn-h: 2.75rem; /* 44px */
+    --btn-pad: 0.25rem;
+    gap: 0.625rem;
+    padding-left: 1.125rem;
+  }
+
+  /* ---------------------------------------------------------- Rótulo (label) */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text);
+  }
+  .eyebrow::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: var(--radius-pill);
+    background-color: var(--accent);
+  }
+  .eyebrow--muted {
+    color: var(--text-secondary);
+  }
+  .eyebrow--muted::before {
+    display: none;
+  }
+
+  /* -------------------------------------------------------------- Etiqueta */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    color: var(--text);
+  }
+  .tag::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background-color: var(--accent);
+  }
+
+  /* ------------------------------------------------------------------ Chip */
+  .chip {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--raised);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: background-color var(--dur-micro) var(--ease-out-quart);
+  }
+  .chip:hover {
+    background-color: var(--border);
+  }
+  .chip__hint {
+    display: block;
+    margin-top: 0.125rem;
+    font-weight: 400;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  /* ------------------------------------------- Vidro de interface (chrome) */
+  /* Fixo, sempre escuro (03): header, menu do celular, botão glass. Quem usa recorta a forma
+     (clip-path/raio); o fio de luz fica a cargo do componente quando há clip-path. */
+  .glass-chrome {
+    background-color: var(--chrome-solid); /* fallback sem backdrop-filter */
+    color: var(--chrome-text);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass-chrome {
+      background-color: var(--chrome-bg);
+      -webkit-backdrop-filter: blur(var(--blur-chrome)) saturate(180%);
+      backdrop-filter: blur(var(--blur-chrome)) saturate(180%);
+    }
+  }
+  /* Transparência reduzida: mantém o desfoque, com o vidro mais opaco (sem suporte, fica o sólido) */
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    @media (prefers-reduced-transparency: reduce) {
+      .glass-chrome {
+        background-color: var(--chrome-bg-opaque);
+      }
+    }
+  }
+
+  /* ------------------------------------------------- Brilho (GlowFocus) */
+  .glow-host {
+    position: relative;
+    isolation: isolate;
+  }
+  .glow {
+    position: absolute;
+    inset: -40% -10%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(closest-side, var(--glow), transparent);
+    filter: blur(calc(var(--blur-glow) / 4));
+  }
+
+  /* -------------------------------------------- Máscara das linhas (SplitText) */
+  /* A entrada por linha só desloca na vertical (yPercent 100 → 0): a máscara corta só em Y. Com o
+     overflow: clip que o SplitText põe inline nos dois eixos, títulos que passam da coluna de propósito
+     (H1 do hero, nowrap) ficavam cortados na lateral até o fim da entrada. */
+  .motion-line-mask {
+    /* Títulos com line-height < 1 (H1 a 0,9): a caixa da linha é menor que as letras, e o corte pela
+       caixa comia descendentes e acentos ("g", "ç", "õ") até o fim da entrada. O corte é por clip-path
+       com folga de 0,18em em cima e embaixo e livre nas laterais — sem mexer no layout (padding com
+       margem negativa colapsava entre linhas vizinhas e o título crescia: layout shift de 0,02). */
+    overflow: visible !important;
+    clip-path: inset(-0.18em -100vw -0.18em -100vw);
+  }
+
+  /* -------------------------------------------- Cabeçalho de seção */
+  .section-heading {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .section-heading__title {
+    margin-top: 0.75rem; /* rótulo → título: 12px */
+    max-width: 18ch;
+  }
+  .section-heading__lead {
+    max-width: 34ch;
+  }
+  .section-heading--center {
+    justify-items: center;
+    text-align: center;
+  }
+  .section-heading--center .section-heading__title {
+    margin-inline: auto;
+  }
+  /* Largura fixa (não encolhe ao conteúdo): o SplitText troca as linhas por blocos e, ao reverter, a
+     caixa centralizada mudava de largura — layout shift medido em qa/audit.cjs (768px, Diferenciais) */
+  .section-heading--center .section-heading__main {
+    justify-self: stretch;
+  }
+  @media (min-width: 64rem) {
+    .section-heading {
+      gap: 2rem;
+    }
+    .section-heading--split {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+      column-gap: var(--gutter);
+      align-items: end;
+    }
+    .section-heading--split .section-heading__lead {
+      grid-column: 2;
+    }
+  }
+
+  /* -------------------------------------------------------------- Campo */
+  .field {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .field__label {
+    font-weight: 500;
+    font-size: 0.9375rem;
+    color: var(--text);
+  }
+  .field__optional {
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+  .field__control {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    background-color: var(--raised);
+    color: var(--text);
+    font: inherit;
+    transition: border-color var(--dur-micro) var(--ease-out-quart);
+  }
+  .field__control:hover {
+    border-color: var(--text-secondary);
+  }
+  .field__control:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 1px;
+    border-color: transparent;
+  }
+  textarea.field__control {
+    min-height: 8rem;
+    resize: vertical;
+  }
+  .field__select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.25rem) 50%,
+      calc(100% - 0.875rem) 50%;
+    background-size: 0.375rem 0.375rem;
+    background-repeat: no-repeat;
+  }
+  .field__select option {
+    background-color: var(--raised);
+    color: var(--text);
+  }
+  .field[data-invalid] .field__control {
+    border-color: var(--accent-text);
+  }
+  .field__hint {
+    color: var(--text-secondary);
+  }
+  .field__error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    color: var(--text);
+  }
+  .field__error[hidden] {
+    display: none;
+  }
+  .field__error-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--accent-text);
+  }
+  .field__check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .field__checkbox {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.125rem;
+    flex: none;
+    accent-color: var(--action);
+  }
+  /* Área de toque do checkbox via label (≥ 44px de altura) */
+  .field__check-label {
+    min-height: 1.5rem;
+    padding-block: 0.125rem;
+    color: var(--text);
+  }
+  .field__check-label a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent-text);
+    text-underline-offset: 0.25em;
+  }
+
+  /* -------------------------------------------------------------- Mídia */
+  .media {
+    display: block;
+  }
+  .media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* Bloco provisório (imagem ainda não gerada): aviso visível */
+  .media-placeholder {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: var(--media-ratio);
+    background-color: var(--canvas);
+    color: var(--text-faded);
+    outline: 1px dashed var(--border);
+    outline-offset: -1px;
+  }
+  .media-placeholder__shapes {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .media-placeholder__label {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-xs);
+    background-color: var(--raised);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* -------------------------------------------------------------- Logo */
+  .logo {
+    display: inline-block;
+    line-height: 0;
+  }
+  /* Dimensione o .logo pela altura; a largura acompanha a proporção do SVG */
+  .logo__svg {
+    width: auto;
+    height: 100%;
+  }
+  /* Positiva no claro, negativa no escuro (08) */
+  .logo--auto .logo__svg--positive {
+    display: none;
+  }
+  [data-theme='light'] .logo--auto .logo__svg--positive {
+    display: block;
+  }
+  [data-theme='light'] .logo--auto .logo__svg--negative {
+    display: none;
+  }
+}

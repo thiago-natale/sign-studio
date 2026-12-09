@@ -1,0 +1,11 @@
+---
+/** Etiqueta (pílula de borda 1px, Plex Mono, ponto roxo): classifica um card. Máximo de 3 palavras. */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<span class:list={['tag type-eyebrow', className]}>
+  <slot />
+</span>

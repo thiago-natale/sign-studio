@@ -1,0 +1,130 @@
+/* Contato — BEM */
+.contato {
+  background-color: var(--canvas);
+  color: var(--text);
+}
+.contato__grid {
+  display: grid;
+  gap: 3rem;
+}
+@media (min-width: 64rem) {
+  .contato__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: start;
+  }
+  .contato__info {
+    grid-column: 1 / span 6;
+  }
+  .contato__panel {
+    grid-column: 8 / span 5;
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+  }
+}
+.contato__title {
+  max-width: 14ch;
+}
+.contato__channels {
+  display: grid;
+  gap: 0;
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--border);
+}
+.contato__channel {
+  display: grid;
+  gap: 0.25rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+.contato__channel-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.contato__channel:hover .contato__channel-value,
+.contato__channel:focus-visible .contato__channel-value {
+  color: var(--accent-text);
+}
+/* O que acontece depois: 3 linhas simples, separadas por um fio (sem números) */
+.contato__next {
+  margin-top: 3rem;
+}
+.contato__steps {
+  display: grid;
+  margin-top: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.contato__step {
+  padding-block: 1rem;
+  border-top: 1px solid var(--border);
+}
+.contato__step-title {
+  color: var(--text);
+  font-weight: 500;
+}
+.contato__panel {
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+}
+@media (min-width: 48rem) {
+  .contato__panel {
+    padding: 2rem;
+  }
+}
+.contato__form {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+.contato__hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.contato__submit {
+  justify-self: start;
+}
+.contato__status a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+}
+
+/* Cadência (revisão taste-skill, 03/12/2026): no desktop a seção ocupa exatamente 1 tela */
+@media (min-width: 64rem) {
+  .contato {
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    padding-block: calc(var(--header-h) + 1rem) 1rem;
+  }
+  .contato__channels {
+    grid-template-columns: auto 1fr;
+    column-gap: 3rem;
+    margin-top: 2rem;
+  }
+  .contato__channel-value {
+    white-space: nowrap;
+  }
+  .contato__next {
+    margin-top: 2rem;
+  }
+  .contato__step {
+    padding-block: 0.75rem;
+  }
+  .contato__panel {
+    padding: 1.25rem 2rem;
+  }
+  .contato__form {
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+}

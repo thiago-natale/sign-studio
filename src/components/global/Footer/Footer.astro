@@ -1,0 +1,97 @@
+---
+/**
+ * Rodapé (script §7.12): logo vertical negativo + descritor + conceito | Navegação | Serviços | Contato.
+ * Linha final: © ano · Privacidade · Termos + botão "Topo ↑" (único chanfro da interface, DS §04).
+ * Dados de brand, navigation, services, contact e location.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import Logo from '@/components/ui/Logo.astro';
+import { brand } from '@/data/brand';
+import { email, mailtoLink, phone, responseTimeLabel, whatsappLink } from '@/data/contact';
+import { copyrightYear } from '@/data/legal';
+import { cityDisplay, serviceArea } from '@/data/location';
+import { anchorHref, anchors, footerNav, legalNav } from '@/data/navigation';
+import { services } from '@/data/services';
+import './footer.css';
+
+interface Props {
+  onHome?: boolean;
+}
+const { onHome = true } = Astro.props;
+---
+
+<footer class="footer content-x" data-theme="dark" data-motion-section="footer">
+  <div class="footer__grid">
+    <div class="footer__brand" data-motion="col">
+      <Logo variant="vertical" tone="negative" class="footer__logo" />
+      <p class="type-eyebrow mt-6 text-fg-secondary">{brand.descriptor}</p>
+      <p class="type-panel mt-3">{brand.concept}</p>
+    </div>
+
+    <nav class="footer__col" aria-labelledby="footer-nav" data-motion="col">
+      <h2 id="footer-nav" class="footer__title type-eyebrow">
+        Navegação
+      </h2>
+      <ul class="footer__list">
+        {footerNav.map((item) => (
+          <li>
+            <a class="footer__link" href={anchorHref(item.id, onHome)}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="footer__col" data-motion="col">
+      <h2 class="footer__title type-eyebrow">Serviços</h2>
+      <ul class="footer__list">
+        {services.map((s) => (
+          <li>
+            <a class="footer__link" href={anchorHref(anchors.servicosLista, onHome)}>
+              {s.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="footer__col" data-motion="col">
+      <h2 class="footer__title type-eyebrow">Contato</h2>
+      <ul class="footer__list">
+        <li>
+          <a class="footer__link" href={whatsappLink()} target="_blank" rel="noopener noreferrer">
+            WhatsApp {phone.display}
+            <span class="sr-only"> (abre em nova aba)</span>
+          </a>
+        </li>
+        <li>
+          <a class="footer__link" href={mailtoLink()}>
+            {email}
+          </a>
+        </li>
+        <li class="footer__note">{cityDisplay} · {serviceArea}</li>
+        <li class="footer__note">{responseTimeLabel}</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer__bottom">
+    <p class="type-small text-fg-secondary">
+      © {copyrightYear} {brand.name}
+    </p>
+    <ul class="footer__legal">
+      {legalNav.map((l) => (
+        <li>
+          <a class="footer__link type-small" href={l.href}>
+            {l.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a class="footer__top" href={onHome ? '#inicio' : '#main'} data-to-top>
+      <span>Topo</span>
+      <Icon name="arrow-up" class="size-4" />
+    </a>
+  </div>
+</footer>

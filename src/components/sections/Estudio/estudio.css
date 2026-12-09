@@ -1,0 +1,243 @@
+/* Estúdio — BEM. Camadas: halo (0) → figura recortada (1) → palavra cheia fora da pedra + palavra em contorno sobre ela (2) → conteúdo (3).
+   Fundo calmo de propósito: o único flow da seção é o da figura (antes, fundo e figura disputavam). */
+.estudio {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--canvas);
+  color: var(--text);
+}
+.estudio__content {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 2.5rem;
+}
+.estudio__title {
+  text-transform: uppercase;
+}
+.estudio__text {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  max-width: 34rem;
+}
+.estudio__opener {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* Palavra gigante + figura (de ponta a ponta)
+   v7g (08/12/2026): a figura volta a ser um recorte (estudio-figura v7g, 2000×1125, com alfa) sobre o fundo da
+   seção (canvas + um halo roxo atrás da cabeça). A altura da foto é 125% da do palco, ancorada na base: a cabeça
+   começa ~10% abaixo do topo e o busto (68% da largura da foto) fica em 58% do palco, a fumaça sai para a esquerda.
+   "SIGN STUDIO" numa linha só, na frente, colada na base e na cor da seção seguinte (FAQ, #f7f5fa), fundindo-se
+   nela. Efeito negativo: cheia fora da pedra, só contorno sobre ela. A silhueta das duas camadas é o próprio alfa
+   do recorte, só a parte opaca (public/images/estudio-silhueta-v7g-2k.png), posicionada com as mesmas contas (--fig-*). */
+.estudio__stage {
+  --fig-h: 125cqh;
+  --fig-w: calc(var(--fig-h) / 0.5625);
+  --fig-x: calc(58cqw - var(--fig-w) * 0.68);
+  --fig-y: calc(100cqh - var(--fig-h));
+  /* Contorno proporcional à largura do palco (08/12/2026): fino em telas pequenas, mais grosso nas grandes.
+     ~1px no celular, ~1,4px em 768, ~1,8px em 1024, ~2,6px em 1440, ~3,5px em 1920 */
+  --word-stroke: clamp(1px, 0.18cqw, 4px);
+  container-type: size;
+  position: relative;
+  margin-top: 3rem;
+  aspect-ratio: 16 / 9;
+  max-height: 80svh;
+  width: 100%;
+  overflow: hidden;
+}
+/* O único brilho do palco: um halo roxo suave atrás da cabeça */
+.estudio__stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse 40cqh 55cqh at calc(var(--fig-x) + var(--fig-w) * 0.7) calc(var(--fig-y) + var(--fig-h) * 0.5),
+    rgb(141 84 252 / 0.2) 0%,
+    rgb(141 84 252 / 0.07) 45%,
+    transparent 75%
+  );
+  pointer-events: none;
+}
+.estudio__word {
+  --word-size: 14cqw;
+  /* Goldman: com line-height 0.85, a linha de base fica 0.127em acima do fim da linha; 0.15em a leva 0.02em abaixo do palco */
+  --word-sink: 0.15em;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-1 * var(--word-sink));
+  margin: 0;
+  font-size: var(--word-size);
+  text-align: center;
+  white-space: nowrap;
+  color: #f7f5fa;
+}
+.estudio__word--outline {
+  color: transparent;
+  -webkit-text-stroke: var(--word-stroke) #f7f5fa;
+}
+.estudio__figure {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.estudio__figure img {
+  position: absolute;
+  width: var(--fig-w);
+  height: var(--fig-h);
+  max-width: none;
+  left: var(--fig-x);
+  top: var(--fig-y);
+}
+.estudio__layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+/* Cheia: tudo menos a pedra (silhueta XOR palco inteiro) */
+.estudio__layer--fill {
+  -webkit-mask-image: url('/images/estudio-silhueta-v7g-2k.png'), linear-gradient(#000, #000);
+  mask-image: url('/images/estudio-silhueta-v7g-2k.png'), linear-gradient(#000, #000);
+  -webkit-mask-size: var(--fig-w) var(--fig-h), 100% 100%;
+  mask-size: var(--fig-w) var(--fig-h), 100% 100%;
+  -webkit-mask-position: var(--fig-x) var(--fig-y), 0 0;
+  mask-position: var(--fig-x) var(--fig-y), 0 0;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+/* Contorno: só sobre a pedra */
+.estudio__layer--outline {
+  -webkit-mask-image: url('/images/estudio-silhueta-v7g-2k.png');
+  mask-image: url('/images/estudio-silhueta-v7g-2k.png');
+  -webkit-mask-size: var(--fig-w) var(--fig-h);
+  mask-size: var(--fig-w) var(--fig-h);
+  -webkit-mask-position: var(--fig-x) var(--fig-y);
+  mask-position: var(--fig-x) var(--fig-y);
+}
+/* Vídeo (V2): na mesma caixa da figura, por cima dela; o fundo do vídeo é o da seção com o halo, então as bordas
+   que caem dentro do palco se esfumam. A de baixo não: os ombros encostam na base. Só aparece quando o script
+   liga data-video; no fim (done) some sobre a imagem, que é o último frame. */
+.estudio__video {
+  position: absolute;
+  z-index: 1;
+  width: var(--fig-w);
+  height: var(--fig-h);
+  max-width: none;
+  left: var(--fig-x);
+  top: var(--fig-y);
+  object-fit: cover;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to bottom, transparent, #000 8%);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to bottom, transparent, #000 8%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  transition:
+    opacity 0.4s var(--ease-out-quart),
+    visibility 0s linear 0.4s;
+}
+.estudio[data-video='pending'] .estudio__video,
+.estudio[data-video='playing'] .estudio__video {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+
+/* Provisório: o bloco da figura não pode esconder as letras (fica só o contorno e a etiqueta) */
+.estudio__figure.media-placeholder {
+  aspect-ratio: auto;
+  background-color: transparent;
+}
+.estudio__figure.media-placeholder .media-placeholder__shapes {
+  left: 30%;
+  width: 40%;
+  opacity: 0.6;
+}
+
+/* Celular e tablet: palco mais alto e a imagem cortada em volta da figura (no 16:9 ela ficava miúda) */
+@media (max-width: 63.99rem) {
+  .estudio__stage {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (min-width: 64rem) {
+  .estudio__content {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+}
+.estudio__figure .media-placeholder__label {
+  top: 0.75rem;
+  bottom: auto;
+}
+
+/* Uma tela só no desktop (08/12/2026, como a referência): o conteúdo fica POR CIMA do palco, na mesma célula do grid.
+   Título em cima, à esquerda; a figura no meio; texto e botão à direita, ao lado do rosto; "SIGN STUDIO" na base.
+   A figura fica menor (110% da altura do palco) e com o busto no centro, para a cabeça descer abaixo do título e o
+   rosto não chegar à coluna de texto. */
+@media (min-width: 64rem) {
+  .estudio {
+    display: grid;
+  }
+  .estudio__content,
+  .estudio__stage {
+    grid-area: 1 / 1;
+  }
+  .estudio__content {
+    min-height: 100svh;
+    align-content: start;
+    padding-block: calc(var(--header-h) + 2.5rem) 0;
+  }
+  /* Caixa do tamanho do texto: as partículas da figura passam perto do fim de "CLARAS" */
+  .estudio__title {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+    align-self: start;
+    justify-self: start;
+  }
+  .estudio__text {
+    grid-column: 10 / span 3;
+    grid-row: 1;
+    align-self: start;
+    padding-top: 0.5rem;
+  }
+  /* Limitada também pela largura (62cqw ≈ 110cqh no 16:9): em telas mais quadradas a figura não engorda */
+  .estudio__stage {
+    --fig-at: 52cqw;
+    --fig-h: min(110cqh, 62cqw);
+    --fig-x: calc(var(--fig-at) - var(--fig-w) * 0.68);
+    margin-top: 0;
+    aspect-ratio: auto;
+    height: 100svh;
+    max-height: none;
+  }
+}
+/* Desktop estreito (1024–1279px): a coluna de texto ganha uma coluna e a figura recua um pouco para a esquerda */
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  .estudio__text {
+    grid-column: 9 / span 4;
+  }
+  .estudio__stage {
+    --fig-at: 45cqw;
+  }
+}
+/* Desktop baixo (até ~800px de altura, ex. 1280×720): menos respiro no topo */
+@media (min-width: 64rem) and (max-height: 50rem) {
+  .estudio__content {
+    padding-top: calc(var(--header-h) + 1.5rem);
+  }
+  .estudio__text {
+    gap: 0.75rem;
+  }
+}

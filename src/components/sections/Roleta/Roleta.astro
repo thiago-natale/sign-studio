@@ -1,0 +1,115 @@
+---
+/**
+ * Seção 3 · Roleta "Você se reconhece?" (script §7.5). Tema claro, surface.
+ * A <ol> com as 9 falas e as respostas existe sempre no HTML (é o conteúdo; celular, movimento
+ * reduzido e sem JS mostram a lista). No desktop com movimento, o roleta.motion.ts liga a "roda"
+ * (só apresentação, aria-hidden) e prende a seção (+=250%).
+ * Brilho: o halo da frase ativa (um por tela). Estado final: chips, frase e botão de diagnóstico.
+ */
+import Button from '@/components/ui/Button.astro';
+import Chip from '@/components/ui/Chip.astro';
+import Glow from '@/components/ui/Glow.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { messages, whatsappLink } from '@/data/contact';
+import { anchors } from '@/data/navigation';
+import { serviceById, services } from '@/data/services';
+import { pad2 } from '@/lib/format';
+import { roleta } from './roleta';
+import './roleta.css';
+
+const total = pad2(roleta.falas.length);
+const falas = roleta.falas.map((f) => ({
+  ...f,
+  answer: f.serviceId ? serviceById(f.serviceId).name : roleta.diagnosisLabel,
+}));
+---
+
+<section id={anchors.necessidades} class="roleta" data-theme="light" aria-labelledby="roleta-title" data-motion-section="roleta">
+  <div class="roleta__stage content-x" data-motion="stage">
+    <header class="roleta__head">
+      <h2 id="roleta-title" class="type-subsection mt-3">
+        {roleta.title}
+      </h2>
+      <p class="type-body mt-3 text-fg-secondary">{roleta.lead}</p>
+    </header>
+
+    <!-- Conteúdo: lista real (sempre no HTML) -->
+    <ul class="roleta__list" data-motion="list">
+      {falas.map((f) => (
+        <li class="roleta__item">
+          <span class="roleta__item-fala type-panel">
+            {f.long ? (
+              <>
+                <span aria-hidden="true">{f.short}</span>
+                <span class="sr-only">{f.long}</span>
+              </>
+            ) : (
+              f.short
+            )}
+            {f.placeholder && <span class="roleta__flag type-eyebrow">{roleta.placeholderTag}</span>}
+          </span>
+          <span class="roleta__item-answer type-small">
+            <Icon name="arrow-right" class="size-4" />
+            <span class="sr-only">{roleta.answerLabel}: </span>
+            {f.answer}
+          </span>
+        </li>
+      ))}
+    </ul>
+
+    <!-- Apresentação: a roda (desktop com movimento) -->
+    <div class="roleta__wheel" aria-hidden="true" data-motion="wheel">
+      <div class="roleta__side roleta__side--left">
+        <span class="type-eyebrow text-fg-secondary">
+          <span data-wheel-count>01</span> {roleta.counterOf} {total}
+        </span>
+        <span class="roleta__flag type-eyebrow" data-wheel-flag hidden>
+          {roleta.placeholderTag}
+        </span>
+      </div>
+      <div class="roleta__window glow-host">
+        <Glow class="roleta__glow" />
+        <div class="roleta__track" data-wheel-track>
+          {falas.map((f, i) => (
+            <p
+              class:list={['roleta__phrase type-display-l', i === 0 && 'is-active']}
+              data-wheel-item
+              data-answer={f.answer}
+              data-flag={f.placeholder ? '1' : undefined}
+            >
+              {f.short}
+            </p>
+          ))}
+        </div>
+      </div>
+      <div class="roleta__side roleta__side--right">
+        <span class="type-eyebrow text-fg-secondary">{roleta.answerLabel}</span>
+        <span class="roleta__answer type-panel" data-wheel-answer>
+          {falas[0].answer}
+        </span>
+      </div>
+    </div>
+
+    <!-- Estado final -->
+    <div class="roleta__final" data-motion="final">
+      <ul class="roleta__chips" aria-label={roleta.chipsLabel}>
+        {services.map((s) => (
+          <li data-motion="chip">
+            <Chip href={`#${anchors.servicosLista}`} label={s.name} hint={s.group} data-open-service={s.id} />
+          </li>
+        ))}
+      </ul>
+      <p class="type-panel" data-motion="closing">
+        {roleta.closing}
+      </p>
+      <div data-motion="cta">
+        <Button href={whatsappLink(messages.diagnosis)}>{roleta.diagnosisLabel}</Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initRoleta } from './roleta.client';
+  initRoleta();
+</script>

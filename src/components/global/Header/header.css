@@ -1,0 +1,557 @@
+/* Header flutuante — BEM. Pílula compacta de vidro de interface (glass-chrome, global.css), centralizada, no
+   modelo da referência (Terminal): logo horizontal à esquerda, seções e botão de contato dentro da barra.
+   Vidro por tema (pílula + tema, 09/12/2026). Medidas em global.css (--header-top, --header-bar, --header-h).
+   Sempre visível. */
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  padding-top: var(--header-top);
+  color: var(--chrome-text);
+  pointer-events: none; /* só a barra recebe clique; as laterais deixam a página livre */
+}
+
+/* Vidro por tema (header.client.ts liga data-surface com o tema da seção sob o meio da barra):
+   sobre seção clara, o vidro escuro do glass-chrome; sobre seção escura, vidro claro (branco a 6%),
+   que se destaca do fundo #0a0502. O texto é claro nos dois. */
+.header[data-surface='dark'] {
+  --chrome-bg: rgb(255 255 255 / 0.06);
+  --chrome-bg-opaque: rgb(255 255 255 / 0.14);
+  --chrome-solid: #39333e;
+  --chrome-line: rgb(255 255 255 / 0.16);
+}
+
+.header__frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  width: min(60rem, 100% - 2 * var(--margin));
+  height: var(--header-bar);
+  margin-inline: auto;
+  padding-inline: 1.25rem 0.375rem; /* à direita, o botão encosta perto da borda da pílula */
+  pointer-events: auto;
+}
+.header__frame > :not(.header__wing) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Com a gaveta do celular aberta, a barra some: senão ficam duas logos na tela.
+   Ela volta assim que a gaveta começa a sair (header.client.ts). */
+.header__frame {
+  transition:
+    opacity var(--dur-ui) var(--ease-out-quart),
+    visibility 0s;
+}
+.header.is-menu-open .header__frame {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-micro) var(--ease-out-quart),
+    visibility 0s linear var(--dur-micro);
+}
+
+/* ---- Barra: a pílula de vidro ---- */
+.header__wing {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--chrome-edge);
+  transition:
+    background-color var(--dur-ui) var(--ease-out-quart),
+    border-color var(--dur-ui) var(--ease-out-quart);
+}
+
+/* ---- Logo horizontal (negativa: o texto da header é sempre claro) ---- */
+.header__brand {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 2.75rem;
+  border-radius: 2px;
+}
+.header__brand:focus-visible {
+  outline: 2px solid var(--chrome-text);
+  outline-offset: 4px;
+}
+.header__logo {
+  height: 1.75rem; /* a palavra ocupa ~1/3 da altura da assinatura: abaixo disso ela fica ilegível */
+}
+
+/* ---- Seções e ações ---- */
+.header__nav {
+  display: none;
+}
+.header__actions {
+  display: flex;
+  flex: none;
+}
+.header__cta {
+  display: none;
+}
+
+.header__list {
+  display: flex;
+  gap: 0.25rem 1.75rem;
+}
+.header__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--chrome-text);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  text-decoration: none;
+  background: linear-gradient(var(--accent-text), var(--accent-text)) left calc(50% + 0.75em) / 0 1px no-repeat;
+  transition: background-size var(--dur-ui) var(--ease-out-quart);
+}
+.header__link:hover,
+.header__link:focus-visible {
+  background-size: 100% 1px;
+}
+.header__link:focus-visible {
+  outline: 2px solid var(--chrome-text);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* ---- Botões Menu e Fechar: só texto e ícone, sem pílula; vida no hover e no toque ---- */
+.header__menu-btn,
+.menu__close {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem; /* alvo de toque de 44px */
+  padding-inline: 0.875rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--chrome-text);
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: scale var(--dur-micro) var(--ease-out-quart);
+}
+.header__menu-btn:active,
+.menu__close:active {
+  scale: 0.96;
+}
+.header__menu-btn:focus-visible,
+.menu__close:focus-visible {
+  outline: 2px solid var(--chrome-text);
+  outline-offset: 3px;
+}
+
+/* Ícone do Menu: duas linhas que trocam de tamanho no hover */
+.burger {
+  position: relative;
+  display: inline-block;
+  width: 1.125rem;
+  height: 0.75rem;
+}
+.burger > span {
+  position: absolute;
+  right: 0;
+  height: 1.5px;
+  border-radius: 1px;
+  background-color: currentColor;
+  transition: width var(--dur-ui) var(--ease-out-quart);
+}
+.burger > span:first-child {
+  top: 0.125rem;
+  width: 100%;
+}
+.burger > span:last-child {
+  bottom: 0.125rem;
+  width: 62%;
+}
+.header__menu-btn:hover .burger > span:first-child {
+  width: 62%;
+}
+.header__menu-btn:hover .burger > span:last-child {
+  width: 100%;
+}
+/* Ícone do Fechar: gira um quarto de volta no hover */
+.menu__close-icon {
+  transition: rotate var(--dur-ui) var(--ease-out-quart);
+}
+.menu__close:hover .menu__close-icon {
+  rotate: 90deg;
+}
+
+/* ---- Submenu de Serviços (desktop): painel de vidro abaixo da pílula ---- */
+.header__drop {
+  position: relative;
+}
+.header__drop-btn {
+  gap: 0.375rem;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.header__caret {
+  transition: rotate var(--dur-ui) var(--ease-out-quart);
+}
+.header__drop-btn[aria-expanded='true'] .header__caret {
+  rotate: 180deg;
+}
+.header__drop-panel {
+  position: absolute;
+  top: calc(100% + 0.875rem);
+  left: -1rem;
+  width: max-content;
+  min-width: 16rem;
+  padding: 0.5rem;
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--chrome-edge), var(--float);
+  /* Mais denso que a barra: o painel cobre texto da página, e o texto de trás atrapalhava a leitura */
+  background-color: color-mix(in srgb, var(--chrome-solid) 90%, transparent);
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -0.375rem;
+  transition:
+    opacity var(--dur-micro) var(--ease-out-quart),
+    translate var(--dur-ui) var(--ease-out-quart),
+    visibility 0s linear var(--dur-micro);
+}
+/* Ponte invisível entre o link e o painel: o hover não cai no vão */
+.header__drop-panel::before {
+  content: '';
+  position: absolute;
+  inset: -0.875rem 0 100%;
+}
+.header__drop.is-open .header__drop-panel {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    opacity var(--dur-micro) var(--ease-out-quart),
+    translate var(--dur-ui) var(--ease-out-quart),
+    visibility 0s;
+}
+.header__sub {
+  display: grid;
+  gap: 0.125rem;
+}
+.header__sub-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--radius-sm);
+  color: var(--chrome-text);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--dur-micro) var(--ease-out-quart);
+}
+.header__sub-link:hover,
+.header__sub-link:focus-visible {
+  background-color: rgb(255 255 255 / 0.08);
+}
+.header__sub-link:focus-visible {
+  outline: 2px solid var(--chrome-text);
+  outline-offset: -2px;
+}
+.header__sub-link--all {
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+  border-bottom: 1px solid var(--chrome-line);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.header__sub-link--all .icon {
+  transition: translate var(--dur-ui) var(--ease-out-quart);
+}
+.header__sub-link--all:hover .icon {
+  translate: 2px 0;
+}
+.header__sub-icon {
+  flex: none;
+  opacity: 0.8;
+}
+
+/* Desktop: a pílula abraça o conteúdo (logo · seções · contato), centralizada */
+@media (min-width: 64rem) {
+  .header__frame {
+    width: fit-content;
+    max-width: calc(100% - 2 * var(--margin));
+    gap: 2.5rem;
+    padding-inline: 1.5rem 0.375rem;
+  }
+  .header__logo {
+    height: 2rem;
+  }
+  .header__nav {
+    display: block;
+  }
+  .header__menu-btn {
+    display: none;
+  }
+  .header__cta {
+    display: inline-flex;
+  }
+}
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  .header__frame {
+    gap: 1.75rem;
+  }
+  .header__list {
+    gap: 0.25rem 1.25rem;
+  }
+}
+
+/* ---- Entrada na home (classe header-intro no <html>, decidida no BaseLayout) ----
+   A opacidade anima em cada peça, não no <header>: opacidade < 1 num ancestral corta o backdrop-filter. */
+.header-intro .header {
+  visibility: hidden;
+}
+.header-intro .header__frame > * {
+  opacity: 0;
+  translate: 0 -0.5rem;
+}
+.header-intro.header-in .header {
+  visibility: visible;
+}
+.header-intro.header-in .header__frame > * {
+  opacity: 1;
+  translate: none;
+  transition:
+    opacity var(--dur-reveal) var(--ease-out-quart),
+    translate var(--dur-reveal) var(--ease-out-quart),
+    background-color var(--dur-ui) var(--ease-out-quart),
+    border-color var(--dur-ui) var(--ease-out-quart);
+}
+.header-intro.header-in .header__frame > :nth-child(n + 2) {
+  transition-delay: 80ms;
+}
+
+/* ---- Menu do celular (< 1024px): gaveta lateral de vidro, no modelo da referência (Terminal) ----
+   Entra pela direita e cobre ~85% da tela; a faixa da página que sobra fica escurecida e fecha ao toque.
+   O vidro segue o tom da header (escuro sobre seção clara, claro sobre escura), com desfoque maior (30px):
+   abaixo de 62% de opacidade o texto claro perde contraste sobre a hero clara. */
+.menu {
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(85vw, 24rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--chrome-line);
+  box-shadow: var(--chrome-edge);
+  color: var(--chrome-text);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* A <header> tem pointer-events: none (as laterais da barra deixam a página livre) e a gaveta, filha
+     dela, herdava: nenhum toque chegava aos links e botões. */
+  pointer-events: auto;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .menu.glass-chrome {
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    backdrop-filter: blur(30px) saturate(180%);
+  }
+}
+/* A página atrás escurece (Sign Ink a 45%), sem desfoque: um desfoque atrás desmancharia o efeito do
+   vidro da gaveta (ela desfocaria o que já está desfocado) e custa caro no celular. O toque fora fecha. */
+.menu::backdrop {
+  background-color: rgb(10 5 2 / 0.45);
+}
+.menu[open]::backdrop {
+  animation: menu-dim-in var(--dur-ui) var(--ease-out-quart);
+}
+.menu.is-closing::backdrop {
+  animation: menu-dim-out 220ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+@keyframes menu-dim-in {
+  from {
+    background-color: rgb(10 5 2 / 0);
+  }
+}
+@keyframes menu-dim-out {
+  to {
+    background-color: rgb(10 5 2 / 0);
+  }
+}
+.menu[open] {
+  animation: menu-in var(--dur-ui) var(--ease-drawer);
+}
+.menu.is-closing {
+  animation: menu-out 220ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+@keyframes menu-in {
+  from {
+    translate: 100% 0;
+  }
+}
+@keyframes menu-out {
+  to {
+    translate: 100% 0;
+  }
+}
+.menu__inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.menu__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--header-top) 0.75rem 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--chrome-line);
+}
+.menu__nav {
+  padding: 1.25rem 0.5rem;
+}
+.menu__list {
+  display: grid;
+}
+.menu__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--chrome-text);
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out-quart);
+}
+.menu__link:hover,
+.menu__link[aria-expanded='true'] {
+  background-color: rgb(255 255 255 / 0.06);
+}
+.menu__link:focus-visible,
+.menu__sub-link:focus-visible {
+  outline: 2px solid var(--chrome-text);
+  outline-offset: -2px;
+}
+.menu__chev {
+  flex: none;
+  opacity: 0.8;
+  transition:
+    translate var(--dur-ui) var(--ease-out-quart),
+    rotate var(--dur-ui) var(--ease-out-quart);
+}
+.menu__link:hover .menu__chev:not(.menu__chev--down) {
+  translate: 3px 0;
+}
+.menu__link[aria-expanded='true'] .menu__chev--down {
+  rotate: 180deg;
+}
+/* Submenu em sanfona: abre empurrando a lista */
+.menu__sub {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--dur-ui) var(--ease-drawer),
+    visibility 0s linear var(--dur-ui);
+}
+.menu__sub.is-open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--dur-ui) var(--ease-drawer),
+    visibility 0s;
+}
+.menu__sub-list {
+  overflow: hidden;
+  padding-left: 0.75rem;
+}
+.menu__sub-link {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--radius-sm);
+  color: var(--chrome-text);
+  font-size: 0.9375rem;
+  text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-out-quart);
+}
+.menu__sub-link:hover {
+  background-color: rgb(255 255 255 / 0.06);
+}
+.menu__sub-list li:first-child .menu__sub-link {
+  font-weight: 500;
+}
+.menu__foot {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--chrome-line);
+}
+.menu__btn {
+  justify-content: space-between;
+  width: 100%;
+}
+/* Os itens entram em sequência depois da gaveta */
+.menu[open] .menu__item {
+  animation: menu-item-in 400ms var(--ease-drawer) both;
+  animation-delay: calc(90ms + var(--i, 0) * 45ms);
+}
+.menu[open] .menu__foot > * {
+  animation: menu-item-in 400ms var(--ease-drawer) both;
+  animation-delay: 300ms;
+}
+.menu[open] .menu__foot > :last-child {
+  animation-delay: 345ms;
+}
+@keyframes menu-item-in {
+  from {
+    opacity: 0;
+    translate: 1.5rem 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu[open],
+  .menu.is-closing {
+    animation-name: menu-fade;
+  }
+  .menu[open]::backdrop,
+  .menu.is-closing::backdrop {
+    animation-name: menu-dim-in;
+  }
+  .menu.is-closing::backdrop {
+    animation-direction: reverse;
+  }
+  .menu.is-closing {
+    animation-direction: reverse;
+  }
+  .menu[open] .menu__item,
+  .menu[open] .menu__foot > * {
+    animation: none;
+  }
+  @keyframes menu-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* Foco sobre o vidro: branco (o roxo do foco fica abaixo de 3:1 quando há fundo claro atrás do vidro) */
+.header .btn:focus-visible {
+  outline-color: var(--chrome-text);
+}
+

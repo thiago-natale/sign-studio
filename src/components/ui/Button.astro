@@ -1,0 +1,81 @@
+---
+/**
+ * Botão / CTA (design system: Button). Renderiza <a> com `href`, senão <button>.
+ *
+ * Variantes (README, "Decisões"):
+ * - primary: só conversão. Pílula `action` + círculo `on-action` com seta ↗. Brilho só no hover/foco.
+ * - secondary: navegação ou ação alternativa. Pílula com borda `border`, mesma seta.
+ * - glass: o botão secundário do site (09/12/2026). Pílula de vidro com fio de luz; o tom segue o tema da seção.
+ * - link: navegação dentro do texto. Sublinhado de 1px + seta →.
+ *
+ * Tamanhos só trocam tokens de componente (--btn-*). Área de toque ≥ 44px (md = 52px).
+ * Link externo: nova aba, rel="noopener noreferrer" e aviso sr-only.
+ */
+import Icon from './Icon.astro';
+import type { IconName } from './icons';
+
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'secondary' | 'glass' | 'link';
+  size?: 'md' | 'sm';
+  /** Ícone antes do texto (raro) */
+  icon?: IconName;
+  /** Ícone do fim; padrão: ↗ (primary/secondary) ou → (link). `false` remove. */
+  iconEnd?: IconName | false;
+  type?: 'button' | 'submit';
+  external?: boolean;
+  disabled?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  icon,
+  iconEnd,
+  type = 'button',
+  external,
+  disabled = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const end: IconName | false = iconEnd ?? (variant === 'link' ? 'arrow-right' : 'arrow-up-right');
+const classes = ['btn', `btn--${variant}`, `btn--${size}`, className];
+const isExternal = external ?? (href ? /^https?:\/\//.test(href) : false);
+---
+
+{href && !disabled ? (
+  <a
+    href={href}
+    class:list={classes}
+    target={isExternal ? '_blank' : undefined}
+    rel={isExternal ? 'noopener noreferrer' : undefined}
+    {...rest}
+  >
+    {icon && <Icon name={icon} class="btn__lead" />}
+    <span class="btn__label">
+      <slot />
+    </span>
+    {isExternal && <span class="sr-only"> (abre em nova aba)</span>}
+    {end && (
+      <span class="btn__icon">
+        <Icon name={end} />
+      </span>
+    )}
+  </a>
+) : (
+  <button type={type} class:list={classes} disabled={disabled} {...rest}>
+    {icon && <Icon name={icon} class="btn__lead" />}
+    <span class="btn__label">
+      <slot />
+    </span>
+    {end && (
+      <span class="btn__icon">
+        <Icon name={end} />
+      </span>
+    )}
+  </button>
+)}

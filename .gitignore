@@ -1,0 +1,64 @@
+# O repositório guarda só o que a Vercel precisa para o build:
+# src/, public/, package.json, package-lock.json, astro.config.mjs, site.config.mjs,
+# tsconfig.json, vercel.json e scripts/check-seo.mjs (roda no "npm run build").
+# Todo o resto fica só na máquina: os arquivos abaixo continuam no disco, apenas fora do git.
+
+# Dependências e build (Astro)
+node_modules/
+dist/
+.astro/
+
+# Variáveis de ambiente (nunca versionar segredos; os nomes estão no README local e na Vercel)
+.env
+.env.*
+
+# Documentação e anotações (README, docs/, relatórios, planos)
+*.md
+docs/
+
+# Testes, QA e relatórios gerados (Playwright, Lighthouse)
+qa/
+test-results/
+playwright-report/
+lighthouse-reports/
+coverage/
+
+# Scripts locais de imagem (dependem de assets-originais/). O check-seo.mjs fica: o build usa.
+scripts/*
+!scripts/check-seo.mjs
+
+# Originais das imagens (PNG/JPG gerados): não vão para o site nem para o repositório
+assets-originais/
+
+# Página de teste do hero (/teste-hero): fica só na máquina. Fora do repositório, a Vercel não a gera.
+src/pages/teste-hero.astro
+src/components/sections/Hero/HeroTeste.astro
+src/components/sections/Hero/hero-teste.css
+src/assets/images/teste-hero/
+
+# Formatação (Prettier): ferramenta de edição, não entra no build
+.prettierrc
+.prettierignore
+
+# Ferramentas locais (Claude Code e skills)
+.claude/
+CLAUDE.md
+
+# Pastas locais de plataformas de deploy
+.vercel/
+
+# Logs, caches e temporários
+npm-debug.log*
+*.log
+.cache/
+*.tsbuildinfo
+*.tmp
+*.bak
+*.orig
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

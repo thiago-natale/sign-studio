@@ -1,0 +1,21 @@
+---
+/**
+ * Chip de atalho (raised, radius-sm): nome + uma linha de apoio. Sem número: serviços não são sequência (09/12/2026).
+ * Estado final da roleta: cada chip leva a um serviço.
+ */
+interface Props {
+  href: string;
+  label: string;
+  hint?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+const { href, label, hint, class: className, ...rest } = Astro.props;
+---
+
+<a href={href} class:list={['chip', className]} {...rest}>
+  <span class="chip__text">
+    {label}
+    {hint && <span class="chip__hint">{hint}</span>}
+  </span>
+</a>

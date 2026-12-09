@@ -1,0 +1,122 @@
+/* Significado — BEM */
+.significado {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--canvas);
+  color: var(--text);
+  padding-bottom: var(--section-gap);
+}
+.significado__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.significado__media {
+  width: 100%;
+  height: 100%;
+}
+.significado__media.media-placeholder {
+  aspect-ratio: auto;
+}
+/* Scrim à esquerda e na base (imagem → fundo) */
+.significado__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, var(--canvas) 0%, var(--scrim) 45%, var(--scrim) 100%),
+    linear-gradient(to top, var(--canvas) 0%, transparent 35%);
+}
+.significado__grid {
+  display: grid;
+  gap: var(--heading-gap);
+}
+.significado__head .type-section {
+  max-width: 12ch;
+}
+.significado__moments {
+  display: grid;
+  gap: 2rem;
+}
+.significado__moment {
+  color: var(--text-secondary);
+  transition: color var(--dur-ui) var(--ease-in-out-cubic);
+}
+.significado__moment h3 {
+  color: inherit;
+}
+.significado__index {
+  display: inline-block;
+  color: var(--text-secondary);
+  transition: color var(--dur-ui) var(--ease-in-out-cubic);
+}
+.significado__glow {
+  inset: -150% -60%;
+  opacity: 0;
+  transition: opacity var(--dur-ui) var(--ease-in-out-cubic);
+}
+.significado__moment.is-active {
+  color: var(--text);
+}
+.significado__moment.is-active .significado__index {
+  color: var(--accent-text);
+}
+.significado__moment.is-active .significado__glow {
+  opacity: 1;
+}
+.significado__moment.is-active .significado__text {
+  color: var(--text);
+}
+.significado__text {
+  max-width: 44ch;
+  color: var(--text-secondary);
+  transition: color var(--dur-ui) var(--ease-in-out-cubic);
+}
+/* Movimento reduzido / sem JS: todos legíveis, sem brilho */
+.significado.is-static .significado__moment,
+.significado.is-static .significado__text {
+  color: var(--text);
+}
+.significado.is-static .significado__glow {
+  display: none;
+}
+.significado__examples {
+  margin-top: 3rem;
+  border-bottom: 1px solid var(--border);
+}
+.significado__examples li {
+  padding-block: 0.875rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+@media (min-width: 64rem) {
+  .significado__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: start;
+  }
+  .significado__head {
+    grid-column: 1 / span 5;
+    position: sticky;
+    top: calc(var(--header-h) + 3rem);
+  }
+  .significado__side {
+    grid-column: 7 / span 6;
+  }
+  .significado__moments {
+    gap: 3.5rem;
+  }
+}
+
+/* Cadência (revisão taste-skill, 03/12/2026): no desktop a seção ocupa exatamente 1 tela */
+@media (min-width: 64rem) {
+  .significado {
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    padding-bottom: 0;
+  }
+  .significado__grid {
+    padding-block: calc(var(--header-h) + 2rem) 2rem;
+  }
+}

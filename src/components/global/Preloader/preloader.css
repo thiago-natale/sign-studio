@@ -1,0 +1,221 @@
+/*
+ * Preloader v3 — formação do símbolo em CSS (~2,1 s) + cortina (0,7 s). Só aparece com html.has-preloader;
+ * .is-leaving mantém o painel visível durante a cortina, depois que a página já foi liberada.
+ * Linha do tempo (ms): origem 0 · traço 150–860 · contorno 200–910 · olho 640–980 · área roxa 820–1240
+ * · guias 980–1520 · faces 1160–1750 · junção 1600–1900 · símbolo íntegro 1950–2100.
+ */
+@property --pl-p {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.preloader {
+  display: none;
+}
+html.has-preloader {
+  overflow: hidden;
+}
+html.has-preloader .preloader,
+.preloader.is-leaving {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  contain: strict;
+  background-color: var(--canvas);
+  color: var(--text);
+}
+.preloader.is-leaving {
+  pointer-events: none;
+  animation: pl-curtain 700ms var(--ease-in-out-cubic) forwards;
+}
+
+.preloader__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+}
+.preloader__symbol {
+  width: min(22rem, 72vw);
+  height: auto;
+  overflow: visible;
+}
+
+/* ---------- Formação ---------- */
+.preloader .pl-draw {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.05;
+}
+.preloader .pl-trace {
+  stroke: #8d54fc;
+}
+.preloader .pl-m-arm {
+  stroke-linecap: butt;
+}
+
+/* Origem */
+.preloader .pl-origin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    pl-pop 220ms var(--ease-out-expo) both,
+    pl-unpop 190ms var(--pl-out-cubic) 380ms forwards;
+}
+/* Emergência: o traço-guia percorre o 1º S; a máscara do contorno acompanha a ponta */
+.preloader .pl-trace {
+  animation:
+    pl-draw 710ms var(--pl-in-out-sine) 150ms both,
+    pl-fade-out 260ms var(--pl-out-cubic) 940ms forwards;
+}
+.preloader .pl-m-main {
+  animation: pl-draw 710ms var(--pl-in-out-sine) 200ms both;
+}
+.preloader .pl-m-inner {
+  animation: pl-draw 340ms var(--pl-in-out-sine) 640ms both;
+}
+/* Formação: área roxa a partir da cauda */
+.preloader .pl-m-fill {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pl-grow 420ms var(--ease-out-quart) 820ms both;
+}
+/* Estruturação: guias de construção e faces do 2º S */
+.preloader .pl-guide {
+  opacity: 0.28;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.05;
+  animation:
+    pl-draw 340ms var(--ease-out-expo) calc(980ms + var(--i) * 22ms) both,
+    pl-fade-out 220ms var(--pl-out-cubic) 1840ms forwards;
+}
+.preloader .pl-face {
+  animation: pl-snap 340ms var(--ease-out-quart) calc(1160ms + var(--i) * 50ms) both;
+}
+/* Conexão: a faixa diagonal une os dois S */
+.preloader .pl-m-arm {
+  animation: pl-draw 300ms var(--ease-in-out-cubic) 1600ms both;
+}
+/* Resolução: símbolo íntegro, sem bounce */
+.preloader .pl-final {
+  animation: pl-fade-in 150ms var(--pl-out-cubic) 1950ms both;
+}
+
+.preloader {
+  --pl-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+  --pl-in-out-sine: cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+/* ---------- Indicador 0–100% (progresso da formação) ---------- */
+.preloader__progress {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.preloader__pct {
+  min-width: 2.75rem;
+  text-align: right;
+  counter-reset: pl var(--pl-p);
+  animation: pl-count 2100ms linear both;
+}
+.preloader__pct::before {
+  content: counter(pl) '%';
+}
+.preloader__track {
+  position: relative;
+  width: 7.5rem;
+  height: 1px;
+  overflow: hidden;
+  background: var(--border);
+}
+.preloader__bar {
+  position: absolute;
+  inset: 0;
+  background: var(--accent-text);
+  transform-origin: left center;
+  animation: pl-bar 2100ms linear both;
+}
+
+/* ---------- Pular introdução ---------- */
+.preloader__skip {
+  position: absolute;
+  right: var(--content-px);
+  bottom: 1.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  cursor: pointer;
+  animation: pl-fade-in var(--dur-ui) var(--pl-out-cubic) 700ms both;
+  transition: color var(--dur-micro) var(--pl-out-cubic);
+}
+.preloader__skip:hover,
+.preloader__skip:focus-visible {
+  color: var(--text);
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes pl-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pl-pop {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes pl-unpop {
+  to {
+    transform: scale(0);
+  }
+}
+@keyframes pl-grow {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes pl-snap {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+@keyframes pl-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pl-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pl-count {
+  to {
+    --pl-p: 100;
+  }
+}
+@keyframes pl-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes pl-curtain {
+  to {
+    transform: translateY(-100%);
+  }
+}

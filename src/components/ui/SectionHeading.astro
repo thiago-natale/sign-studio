@@ -1,0 +1,34 @@
+---
+/**
+ * Abertura de seção: rótulo (Eyebrow) + título em dois tons (H2, heading-1) + apoio.
+ * align: left (padrão) | center | split (título à esquerda, apoio à direita, alinhado à base).
+ * `title` = primeiro tom (text); `titleSecond` = continuação (text-secondary).
+ */
+import Eyebrow from './Eyebrow.astro';
+
+interface Props {
+  id: string;
+  eyebrow?: string;
+  title: string;
+  titleSecond?: string;
+  lead?: string;
+  align?: 'left' | 'center' | 'split';
+  class?: string;
+}
+const { id, eyebrow, title, titleSecond, lead, align = 'left', class: className } = Astro.props;
+---
+
+<header class:list={['section-heading', `section-heading--${align}`, className]}>
+  <div class="section-heading__main">
+    {eyebrow && <Eyebrow data-motion="eyebrow">{eyebrow}</Eyebrow>}
+    <h2 id={id} class="section-heading__title type-section" data-motion="title">
+      {title}
+      {titleSecond && <span class="text-fg-secondary">{titleSecond}</span>}
+    </h2>
+  </div>
+  {lead && (
+    <p class="section-heading__lead type-body text-fg-secondary" data-motion="lead">
+      {lead}
+    </p>
+  )}
+</header>

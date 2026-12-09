@@ -1,0 +1,59 @@
+---
+/**
+ * Estrutura das páginas: "Pular para o conteúdo", preloader (só na home), header, <main id="main">
+ * e rodapé (main e rodapé dentro de #smooth-wrapper/#smooth-content, para o ScrollSmoother). Repassa SEO e schema ao BaseLayout.
+ */
+import BaseLayout from './BaseLayout.astro';
+import Header from '@/components/global/Header/Header.astro';
+import Footer from '@/components/global/Footer/Footer.astro';
+import Preloader from '@/components/global/Preloader/Preloader.astro';
+import type { PageKey } from '@/data/seo';
+
+interface Props {
+  page: PageKey;
+  schema?: Record<string, unknown>[];
+  noindex?: boolean;
+  /** Home: âncoras locais, preloader e preload do hero */
+  home?: boolean;
+}
+const { page, schema, noindex, home = false } = Astro.props;
+---
+
+<BaseLayout page={page} schema={schema} noindex={noindex} preloadHero={home} preloader={home}>
+  <a href="#main" class="skip-link">
+    Pular para o conteúdo
+  </a>
+  {home && <Preloader />}
+  <Header onHome={home} />
+  <!-- ScrollSmoother (desktop): o conteúdo rola dentro destes dois; o que é fixed fica fora (scripts/motion/smooth.ts) -->
+  <div id="smooth-wrapper">
+    <div id="smooth-content">
+      <main id="main" tabindex="-1">
+        <slot />
+      </main>
+      <slot name="after-main" />
+      <Footer onHome={home} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 110;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--action);
+    color: var(--on-action);
+    font-weight: 500;
+    transform: translateY(-200%);
+  }
+  .skip-link:focus-visible {
+    transform: none;
+  }
+  main:focus {
+    outline: none;
+  }
+</style>

@@ -1,0 +1,91 @@
+/* Rodapé — BEM */
+.footer {
+  padding-top: var(--section-gap);
+  padding-bottom: 2rem;
+  background-color: var(--canvas);
+  color: var(--text);
+}
+.footer__grid {
+  display: grid;
+  gap: 3rem 1.5rem;
+  padding-bottom: 4rem;
+  border-bottom: 1px solid var(--border);
+}
+@media (min-width: 48rem) {
+  .footer__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .footer__brand {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 64rem) {
+  .footer__grid {
+    grid-template-columns: minmax(0, 4fr) repeat(3, minmax(0, 2.5fr));
+  }
+  .footer__brand {
+    grid-column: auto;
+  }
+}
+.footer__logo {
+  height: 5rem;
+}
+.footer__title {
+  margin-bottom: 1rem;
+  color: var(--text-secondary);
+}
+.footer__list {
+  display: grid;
+  gap: 0.25rem;
+}
+.footer__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--text);
+  text-decoration: none;
+  background: linear-gradient(var(--accent-text), var(--accent-text)) left calc(50% + 0.8em) / 0 1px no-repeat;
+  transition: background-size var(--dur-ui) var(--ease-out-quart);
+}
+.footer__link:hover,
+.footer__link:focus-visible {
+  background-size: 100% 1px;
+}
+.footer__note {
+  padding-block: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+.footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding-top: 1.5rem;
+}
+.footer__legal {
+  display: flex;
+  gap: 1.5rem;
+}
+/* "Topo ↑": o único chanfro da interface (design system §04) */
+.footer__top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-left: auto;
+  padding: 0 1rem 0 1.125rem;
+  background-color: var(--raised);
+  color: var(--text);
+  font-weight: 500;
+  font-size: 0.875rem;
+  text-decoration: none;
+  clip-path: polygon(0 0, calc(100% - 0.75rem) 0, 100% 0.75rem, 100% 100%, 0 100%);
+  transition: background-color var(--dur-micro) var(--ease-out-quart);
+}
+.footer__top:hover {
+  background-color: var(--border);
+}
+.footer__top:focus-visible {
+  clip-path: none;
+}

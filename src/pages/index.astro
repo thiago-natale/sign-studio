@@ -1,0 +1,32 @@
+---
+/**
+ * Home (one-page). Seções na ordem do script §7.1.
+ */
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import Hero from '@/components/sections/Hero/Hero.astro';
+import Manifesto from '@/components/sections/Manifesto/Manifesto.astro';
+import Roleta from '@/components/sections/Roleta/Roleta.astro';
+import Significado from '@/components/sections/Significado/Significado.astro';
+import Processo from '@/components/sections/Processo/Processo.astro';
+import Diferenciais from '@/components/sections/Diferenciais/Diferenciais.astro';
+import Estudio from '@/components/sections/Estudio/Estudio.astro';
+import Faq from '@/components/sections/Faq/Faq.astro';
+import TransicaoDualS from '@/components/sections/TransicaoDualS/TransicaoDualS.astro';
+import Contato from '@/components/sections/Contato/Contato.astro';
+import { faqItems } from '@/data/faq';
+import { faqPageNode, offerCatalogNode } from '@/data/schema';
+---
+
+<SiteLayout page="home" home schema={[offerCatalogNode(), faqPageNode(faqItems)]}>
+  <Hero />
+  <Manifesto />
+  <Roleta />
+  <Significado />
+  <Processo />
+  <Diferenciais />
+  <Estudio />
+  <Faq />
+  <TransicaoDualS />
+  <Contato />
+  <!-- SECOES:FIM -->
+</SiteLayout>

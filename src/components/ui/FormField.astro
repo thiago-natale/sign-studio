@@ -1,0 +1,107 @@
+---
+/**
+ * Campo de formulário acessível: <label> ligado ao campo, erro com texto + ícone (nunca só cor),
+ * aria-describedby e aria-invalid (atualizados pelo contato.client.ts).
+ * Tipos: text, email, tel, textarea, select, checkbox. O rótulo do checkbox aceita HTML pelo slot.
+ */
+import Icon from './Icon.astro';
+
+interface Option {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  name: string;
+  label?: string;
+  type?: 'text' | 'email' | 'tel' | 'textarea' | 'select' | 'checkbox';
+  required?: boolean;
+  /** Mensagem mostrada quando o campo é inválido */
+  error?: string;
+  hint?: string;
+  options?: readonly Option[];
+  autocomplete?: string;
+  /** Validação extra lida pelo client ("contato" = e-mail ou telefone) */
+  validate?: string;
+  rows?: number;
+  class?: string;
+}
+
+const {
+  name,
+  label,
+  type = 'text',
+  required = false,
+  error,
+  hint,
+  options = [],
+  autocomplete,
+  validate,
+  rows = 4,
+  class: className,
+} = Astro.props;
+const id = `campo-${name}`;
+const errorId = error ? `erro-${name}` : undefined;
+const hintId = hint ? `dica-${name}` : undefined;
+const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
+---
+
+<div class:list={['field', `field--${type}`, className]} data-field>
+  {type === 'checkbox' ? (
+    <div class="field__check">
+      <input id={id} name={name} type="checkbox" class="field__checkbox" required={required} aria-describedby={describedBy} />
+      <label for={id} class="field__check-label type-small">
+        <slot>{label}</slot>
+      </label>
+    </div>
+  ) : (
+    <>
+      <label for={id} class="field__label">
+        {label}
+        {!required && <span class="field__optional"> (opcional)</span>}
+      </label>
+      {type === 'textarea' ? (
+        <textarea
+          id={id}
+          name={name}
+          rows={rows}
+          class="field__control"
+          required={required}
+          aria-describedby={describedBy}
+          data-validate={validate}
+        />
+      ) : type === 'select' ? (
+        <select id={id} name={name} class="field__control field__select" required={required} aria-describedby={describedBy}>
+          <option value="" selected disabled>
+            Escolha uma opção
+          </option>
+          {options.map((o) => (
+            <option value={o.value}>{o.label}</option>
+          ))}
+        </select>
+      ) : (
+        <input
+          id={id}
+          name={name}
+          type={type}
+          class="field__control"
+          required={required}
+          autocomplete={autocomplete}
+          aria-describedby={describedBy}
+          data-validate={validate}
+        />
+      )}
+    </>
+  )}
+  {hint && (
+    <p id={hintId} class="field__hint type-small">
+      {hint}
+    </p>
+  )}
+  {error && (
+    <p id={errorId} class="field__error type-small" hidden data-error>
+      <Icon name="warning-circle" class="field__error-icon" />
+      <span>{error}</span>
+    </p>
+  )}
+</div>

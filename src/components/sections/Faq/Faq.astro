@@ -1,0 +1,70 @@
+---
+/**
+ * Seção 8 · Perguntas (script §7.10). Tema claro, surface. Reutilizável: recebe `items`, `title` e
+ * `lead` por props (padrão §3). À esquerda (sticky): rótulo, título e chamada; à direita o acordeão
+ * com <button>, aria-expanded e aria-controls (faq.client.ts: um aberto por vez).
+ * Sem JS, todas as respostas ficam abertas. O FAQPage do schema sai de data/faq.ts (index.astro).
+ */
+import Button from '@/components/ui/Button.astro';
+import Eyebrow from '@/components/ui/Eyebrow.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { faqItems, type FaqItem } from '@/data/faq';
+import { anchorHref, anchors } from '@/data/navigation';
+import { faq } from './faq';
+import './faq.css';
+
+interface Props {
+  items?: readonly FaqItem[];
+  title?: string;
+  lead?: string;
+}
+const { items = faqItems, title = faq.title, lead = faq.lead } = Astro.props;
+---
+
+<section id={anchors.perguntas} class="faq section-y content-x" data-theme="light" aria-labelledby="faq-title" data-motion-section="faq">
+  <div class="faq__grid">
+    <div class="faq__aside" data-motion="aside" data-sticky>
+      <Eyebrow>{faq.eyebrow}</Eyebrow>
+      <h2 id="faq-title" class="type-section mt-3" data-motion="title">
+        {title}
+      </h2>
+      <p class="type-body mt-8 text-fg-secondary">{lead}</p>
+      <Button href={anchorHref(anchors.contato)} variant="link" class="mt-2">
+        {faq.ctaLabel}
+      </Button>
+    </div>
+
+    <ul class="faq__list" data-faq>
+      {items.map((item, i) => (
+        <li class:list={['faq__item', i === 0 && 'is-open']} data-faq-item data-motion="item">
+          <h3 class="faq__q">
+            <button
+              type="button"
+              class="faq__button"
+              id={`faq-q-${item.id}`}
+              aria-expanded={i === 0 ? 'true' : 'false'}
+              aria-controls={`faq-a-${item.id}`}
+              data-faq-button
+            >
+              <span class="type-panel">{item.question}</span>
+              <span class="faq__icon" aria-hidden="true">
+                <Icon name="plus" class="faq__plus" />
+                <Icon name="minus" class="faq__minus" />
+              </span>
+            </button>
+          </h3>
+          <div class="faq__answer" id={`faq-a-${item.id}`} role="region" aria-labelledby={`faq-q-${item.id}`}>
+            <div class="faq__answer-inner">
+              <p class="type-body text-fg-secondary">{item.answer}</p>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { initFaq } from './faq.client';
+  initFaq();
+</script>

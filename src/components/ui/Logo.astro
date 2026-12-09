@@ -1,0 +1,52 @@
+---
+/**
+ * Logotipo oficial, sempre a partir dos SVGs da marca (src/assets/brand, vindos do v1 com os mesmos
+ * nomes de design-system/assets/Logos). Nunca redesenhar, distorcer, recolorir ou aplicar efeito.
+ * tone="auto": renderiza as duas versões e o CSS mostra a positiva sobre tema claro e a negativa sobre
+ * tema escuro (no header, pelo data-header-theme; nos demais, pelo data-theme do ancestral).
+ */
+import { decorate, prefixIds, uid } from '@/lib/svg';
+import symbolPositive from '@/assets/brand/sign-studio-symbol-positive.svg?raw';
+import symbolNegative from '@/assets/brand/sign-studio-symbol-negative.svg?raw';
+import horizontalPositive from '@/assets/brand/sign-studio-logo-horizontal-positive.svg?raw';
+import horizontalNegative from '@/assets/brand/sign-studio-logo-horizontal-negative.svg?raw';
+import verticalPositive from '@/assets/brand/sign-studio-logo-positive.svg?raw';
+import verticalNegative from '@/assets/brand/sign-studio-logo-negative.svg?raw';
+import { brand } from '@/data/brand';
+
+interface Props {
+  variant?: 'symbol' | 'horizontal' | 'vertical';
+  tone?: 'positive' | 'negative' | 'auto';
+  class?: string;
+  label?: string;
+  decorative?: boolean;
+}
+
+const { variant = 'symbol', tone = 'auto', class: className, label = brand.name, decorative = false } = Astro.props;
+const sources = {
+  symbol: { positive: symbolPositive, negative: symbolNegative },
+  horizontal: { positive: horizontalPositive, negative: horizontalNegative },
+  vertical: { positive: verticalPositive, negative: verticalNegative },
+} as const;
+
+const render = (t: 'positive' | 'negative') =>
+  decorate(prefixIds(sources[variant][t], uid(`logo-${variant}-${t}`)), {
+    class: `logo__svg logo__svg--${t}`,
+    'aria-hidden': 'true',
+    focusable: 'false',
+    preserveAspectRatio: 'xMidYMid meet',
+  });
+
+const tones: ('positive' | 'negative')[] = tone === 'auto' ? ['positive', 'negative'] : [tone];
+---
+
+<span
+  class:list={['logo', `logo--${variant}`, tone === 'auto' && 'logo--auto', className]}
+  role={decorative ? undefined : 'img'}
+  aria-label={decorative ? undefined : label}
+  aria-hidden={decorative ? 'true' : undefined}
+>
+  {tones.map((t) => (
+    <Fragment set:html={render(t)} />
+  ))}
+</span>

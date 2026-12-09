@@ -1,0 +1,60 @@
+---
+/**
+ * Seção 5 · Processo (script §7.7). Tema escuro, surface.
+ * Cabeçalho split + 4 cards de imagem (os 4 estados do mesmo objeto: névoa → estrutura → forma → conexão), alturas alternadas (0 / 96px),
+ * ligados por barras roxas de 8px. Desktop: faixa horizontal presa (+=300%); o card no centro fica
+ * ativo (número com brilho) e a barra seguinte cresce. Celular e movimento reduzido: 1 coluna / 2×2.
+ */
+import Glow from '@/components/ui/Glow.astro';
+import Media from '@/components/ui/Media.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { anchors } from '@/data/navigation';
+import { processSteps, stepNumber } from '@/data/process';
+import { processo } from './processo';
+import './processo.css';
+---
+
+<section id={anchors.processo} class="processo" data-theme="dark" aria-labelledby="processo-title" data-motion-section="processo">
+  <div class="processo__head content-x section-y">
+    <SectionHeading id="processo-title" title={processo.title} lead={processo.lead} align="split" />
+  </div>
+
+  <div class="processo__pin" data-motion="pin">
+    <ol class="processo__track content-x" data-motion="track">
+      {processSteps.map((step, i) => (
+        <>
+          <li class:list={['processo__step', i === 0 && 'is-active']} data-motion="step">
+            <article class="processo__card" aria-labelledby={`etapa-${step.id}`}>
+              <Media
+                id={processo.media[step.id]}
+                sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 50vw, 100vw"
+                widths={[480, 768, 1080, 1200]}
+                class="processo__media"
+              />
+              <span class="processo__scrim" aria-hidden="true" />
+              <div class="processo__caption">
+                <span class="processo__number glow-host type-numeral" aria-hidden="true">
+                  <Glow class="processo__glow" />
+                  {stepNumber(i)}
+                </span>
+                <h3 id={`etapa-${step.id}`} class="type-panel">
+                  <span class="sr-only">Etapa {stepNumber(i)}: </span>
+                  {step.name}
+                </h3>
+                <p class="type-small mt-2 text-fg-secondary">{step.description}</p>
+              </div>
+            </article>
+            <p class="processo__receives type-small">
+              <strong class="processo__receives-label">{processo.receivesLabel}</strong> {step.receives}
+            </p>
+          </li>
+          {i < processSteps.length - 1 && (
+            <li class="processo__connector" aria-hidden="true">
+              <span class="processo__bar" data-motion="bar" />
+            </li>
+          )}
+        </>
+      ))}
+    </ol>
+  </div>
+</section>

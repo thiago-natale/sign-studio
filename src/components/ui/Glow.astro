@@ -1,0 +1,14 @@
+---
+/**
+ * Halo do ponto de transformação (design system §03, GlowFocus), atrás do conteúdo ativo.
+ * Um foco por tela. Nunca em texto corrido, card comum, borda, fundo de seção ou logo.
+ * O pai precisa de `position: relative; isolation: isolate` (classe `glow-host`).
+ */
+interface Props {
+  class?: string;
+  [key: string]: unknown;
+}
+const { class: className, ...rest } = Astro.props;
+---
+
+<span class:list={['glow', className]} aria-hidden="true" {...rest}></span>

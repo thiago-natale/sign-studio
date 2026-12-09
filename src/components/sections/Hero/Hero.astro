@@ -1,0 +1,144 @@
+---
+/**
+ * Seção 1 · Hero (script §7.3). Imagem em tela cheia no desktop (16:9); no celular, 9:16 abaixo dos textos,
+ * H1 em display-xl à esquerda e a figura à direita (a lista dos 4 serviços saiu em 07/12/2026). Um pedido só (o CTA principal; o header
+ * repete o mesmo): o card "Contato rápido" saiu na revisão taste-skill de 03/12/2026. Brilho: só o da imagem.
+ * Operação de movimento: título por linha + máscara da imagem da esquerda para a direita (hero.motion.ts).
+ * Com movimento (07/12/2026): vídeo de entrada de ~5s (névoa → bailarina), 16:9 no desktop e 9:16 no celular
+ * (textos em cima, vídeo embaixo), toca uma vez e para no
+ * último frame; a imagem (o mesmo último frame) fica como reserva (movimento reduzido, economia de dados ou falha).
+ */
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { fitWidths, IMAGE_QUALITY } from '@/lib/images';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Media from '@/components/ui/Media.astro';
+import { brand } from '@/data/brand';
+import { media } from '@/data/media';
+import { anchorHref, anchors, primaryCta } from '@/data/navigation';
+import { hero } from './hero';
+import './hero.css';
+
+// Direção de arte num só <picture> (o <Picture> do Astro não faz isso): desktop 16:9 e celular 9:16.
+// Hero sempre clara: a versão escura, que seguia o tema do sistema, saiu em 07/12/2026 (decisão do fundador).
+const desk = media['hero-desktop'];
+const mob = media['hero-mobile'];
+const DESK_W = [960, 1440, 1920, 2880];
+const MOB_W = [480, 768, 1080];
+const set = (src: ImageMetadata, format: 'avif' | 'webp', w: number[]) => getImage({ src, format, quality: IMAGE_QUALITY[format], widths: fitWidths(w, src.width) });
+const art =
+  desk.src && mob.src
+    ? {
+        deskAvif: await set(desk.src, 'avif', DESK_W),
+        deskWebp: await set(desk.src, 'webp', DESK_W),
+        mobAvif: await set(mob.src, 'avif', MOB_W),
+        mobWebp: await set(mob.src, 'webp', MOB_W),
+      }
+    : null;
+---
+
+<section id={anchors.inicio} class="hero" data-theme="light" aria-labelledby="hero-title" data-motion-section="hero">
+  <div class="hero__media" data-motion="media" data-motion-hero>
+    {art ? (
+      <picture>
+        <source media="(min-width: 48rem)" type="image/avif" srcset={art.deskAvif.srcSet.attribute} sizes="100vw" />
+        <source media="(min-width: 48rem)" type="image/webp" srcset={art.deskWebp.srcSet.attribute} sizes="100vw" />
+        <source type="image/avif" srcset={art.mobAvif.srcSet.attribute} sizes="100vw" />
+        <img
+          src={art.mobWebp.src}
+          srcset={art.mobWebp.srcSet.attribute}
+          sizes="100vw"
+          width={mob.src!.width}
+          height={mob.src!.height}
+          alt={desk.alt}
+          fetchpriority="high"
+          loading="eager"
+          decoding="sync"
+        />
+      </picture>
+    ) : (
+      <>
+        <Media id="hero-desktop" sizes="100vw" class="hero__ph hero__ph--desk" />
+        <Media id="hero-mobile" sizes="100vw" class="hero__ph hero__ph--mob" />
+      </>
+    )}
+    <!-- Vídeo de entrada: 16:9 no desktop, 9:16 no celular. Sem <source> no HTML: o script abaixo da seção
+         escolhe o arquivo pela largura da tela e só então carrega (movimento reduzido e economia de dados nunca
+         baixam vídeo). Sem loop: para no último frame. -->
+    <video
+      class="hero__video"
+      muted
+      playsinline
+      preload="none"
+      aria-hidden="true"
+      tabindex="-1"
+      data-hero-video
+      data-desk="/video/hero-desktop-v7"
+      data-mob="/video/hero-mobile-v7"
+    ></video>
+    <span class="hero__scrim" aria-hidden="true"></span>
+  </div>
+
+  <div class="hero__inner content-x">
+    <div class="hero__copy">
+      <h1 id="hero-title" class="hero__title type-display-xl" data-motion="title" data-motion-hero>
+        {hero.titleLines.map((line, i) => (
+          <>
+            {line}
+            {i < hero.titleLines.length - 1 && <br />}
+          </>
+        ))}
+      </h1>
+      <!-- Visível desde o 1º paint, sem animação: é o elemento do LCP (padrão §6.3: animação nunca atrasa o LCP) -->
+      <p class="hero__lead type-lead text-fg-secondary" data-motion="lead" data-motion-hero>{brand.canonical}</p>
+      <div class="hero__ctas" data-motion="ctas" data-motion-hero>
+        <Button href={anchorHref(primaryCta.target)}>{primaryCta.label}</Button>
+        <Button href={anchorHref(anchors.servicos)} variant="glass" iconEnd="arrow-right">
+          {hero.secondaryLabel}
+        </Button>
+      </div>
+    </div>
+
+    <div class="hero__base" data-motion="base" data-motion-hero>
+      <a class="hero__scroll type-eyebrow" href={anchorHref(anchors.servicos)}>
+        {hero.scrollHint}
+        <Icon name="arrow-down" class="size-4" />
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Decide o vídeo antes da primeira pintura (sem piscar a imagem final antes da névoa): sem movimento
+     reduzido e sem economia de dados; o arquivo segue a largura da tela. Quem dá o play é o hero.motion.ts, no fim do preloader. Se o vídeo falhar
+     ou não começar a tempo, volta para a imagem. -->
+<script is:inline>
+  (function () {
+    var hero = document.getElementById('inicio');
+    var video = hero && hero.querySelector('[data-hero-video]');
+    if (!video) return;
+    var conn = navigator.connection;
+    var ok = !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !(conn && conn.saveData);
+    if (!ok) return;
+    var fallback = function () {
+      hero.removeAttribute('data-video');
+    };
+    var base = window.matchMedia('(min-width: 48rem)').matches ? video.dataset.desk : video.dataset.mob;
+    [
+      ['webm', 'video/webm'],
+      ['mp4', 'video/mp4'],
+    ].forEach(function (f) {
+      var s = document.createElement('source');
+      s.src = base + '.' + f[0];
+      s.type = f[1];
+      video.appendChild(s);
+    });
+    hero.setAttribute('data-video', 'pending');
+    video.preload = 'auto';
+    video.addEventListener('error', fallback, true);
+    video.load();
+    window.setTimeout(function () {
+      if (hero.getAttribute('data-video') === 'pending') fallback();
+    }, 9000);
+  })();
+</script>

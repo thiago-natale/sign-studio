@@ -1,0 +1,223 @@
+/* Hero — BEM. Celular: textos em cima e vídeo/imagem 9:16 embaixo, emendados no mesmo fundo (07/12/2026).
+   ≥ 768px: imagem em tela cheia atrás, scrim à esquerda, atrás do texto. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--canvas);
+  color: var(--text);
+}
+/* A hero é sempre clara (07/12/2026): o canvas assume a cor do fundo da imagem (#eae9ee) para emendar
+   sem borda; o scrim acompanha. */
+.hero[data-theme='light'] {
+  --canvas: #eae9ee;
+  --scrim: rgb(234 233 238 / 0.78);
+  /* O cinza secundário do tema claro (#625d6b) dá 4,39:1 neste canvas e 3,28:1 sobre a névoa (qa/contrast.cjs) */
+  --text-secondary: #47424f; /* 6,71:1 no canvas · 5,01:1 no pior ponto da imagem */
+}
+
+.hero__media {
+  position: relative;
+  /* 3:4 (antes 4:5) e sobreposição menor do texto: no celular o título cobria o rosto (04/12/2026) */
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+}
+.hero__media picture,
+.hero__media img,
+.hero__ph {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hero__media img {
+  object-fit: cover;
+  object-position: 60% 30%;
+}
+.hero__ph--desk {
+  display: none;
+}
+.hero__ph {
+  aspect-ratio: auto;
+}
+/* Vídeo de entrada: aparece quando o script da seção liga data-video (Hero.astro) */
+.hero__video {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+/* Com vídeo, a imagem final fica escondida (o vídeo termina nela); sem vídeo, ela volta */
+.hero[data-video] .hero__video {
+  display: block;
+}
+.hero[data-video] .hero__media picture {
+  visibility: hidden;
+}
+
+/* Scrim (único gradiente permitido): imagem → fundo, para o contraste do texto */
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 40%, var(--scrim) 72%, var(--canvas) 100%);
+  pointer-events: none;
+}
+
+.hero__inner {
+  position: relative;
+  display: grid;
+  gap: 2.5rem;
+  margin-top: -5rem;
+  padding-bottom: 2rem;
+}
+.hero__title {
+  margin-top: 1rem;
+  white-space: nowrap;
+  /* A linha mais longa ("Ideias ganham forma.") mede ~9,15em: o título sempre cabe na largura útil,
+     com teto de 144px (display-xl). No celular fica em ~38px (decisão do fundador, 26/11/2026). */
+  font-size: min(9rem, calc((100vw - 2 * var(--margin)) / 9.3));
+}
+.hero__lead {
+  margin-top: 1.5rem;
+}
+.hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-top: 2rem;
+}
+
+.hero__base {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.hero__scroll {
+  margin-left: auto; /* sozinho na base desde 09/12/2026 (a cidade saiu): fica à direita */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* Celular (07/12/2026): textos no topo e o vídeo 9:16 embaixo. O topo do vídeo é só fundo (~44% da altura),
+   então ele sobe por baixo dos botões (margem negativa) e a figura começa logo depois deles. O canvas é o
+   fundo do vídeo (#f2f2f4), para emendar sem borda. A ordem visual muda só aqui; no HTML a mídia vem antes. */
+@media (max-width: 47.99rem) {
+  .hero {
+    display: grid;
+  }
+  .hero[data-theme='light'] {
+    --canvas: #f2f2f4;
+    --scrim: rgb(242 242 244 / 0.78);
+  }
+  .hero__inner {
+    display: contents;
+  }
+  .hero__copy {
+    order: 1;
+    position: relative;
+    z-index: 1;
+    padding-top: calc(var(--header-h) + 2rem);
+    padding-inline: var(--content-px);
+  }
+  .hero__media {
+    order: 2;
+    aspect-ratio: 9 / 16;
+    margin-top: -72vw; /* o fundo vazio do topo do vídeo mede ~78vw; a névoa mais alta passa a ~6vw dos botões */
+  }
+  .hero__media img,
+  .hero__video {
+    object-position: center bottom;
+  }
+  .hero__scrim {
+    background: linear-gradient(to bottom, var(--canvas) 0%, transparent 10%);
+  }
+  .hero__base {
+    order: 3;
+    position: relative;
+    padding: 1.5rem var(--content-px) 2rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .hero {
+    min-height: max(100svh, 40rem);
+    display: grid;
+  }
+  .hero__media {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    z-index: -1;
+  }
+  .hero__ph--desk {
+    display: block;
+  }
+  .hero__ph--mob {
+    display: none;
+  }
+  /* Desktop: o canvas é o fundo do vídeo e da imagem final (#f0eef2), para emendar sem borda */
+  .hero[data-theme='light'] {
+    --canvas: #f0eef2;
+    --scrim: rgb(240 238 242 / 0.78);
+  }
+  /* v7: a figura já vem à direita na imagem; ancorar à direita */
+  .hero__media img,
+  .hero__video {
+    object-position: 75% center;
+  }
+  /* Scrim só atrás do texto (esquerda) e na base; a pedra preta fica fora dele. Medir com qa/contrast.cjs. */
+  .hero__scrim {
+    background:
+      linear-gradient(to right, var(--scrim) 0%, var(--scrim) 25%, transparent 48%),
+      linear-gradient(to top, var(--canvas) 0%, transparent 28%);
+  }
+  .hero__inner {
+    /* Margem própria da hero: a imagem sangra, então o texto ancora perto da borda (20 → 40px) em vez de
+       usar os 64px do container (--content-px), que empurravam tudo para o centro, sobre o rosto. */
+    padding-inline: clamp(1.25rem, 3vw, 2.5rem);
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: 1fr auto;
+    column-gap: var(--gutter);
+    margin-top: 0;
+    padding-top: calc(var(--header-h) + 3rem);
+    padding-bottom: 2rem;
+  }
+  .hero__copy {
+    grid-column: 1 / span 7;
+    align-self: center; /* v7: centralizado na altura, alinhado ao peito da figura (antes preso ao pé, longe do rosto da v6) */
+  }
+  /* Título secundário em relação à imagem: 4,4vw (~63px a 1440) deixa a linha mais longa terminando em
+     ~43% da largura, antes da figura da v7 (07/12/2026; antes 5,8vw para o rosto da v6). Teto de 80px. */
+  .hero__title {
+    font-size: min(5rem, 4.4vw);
+    width: fit-content; /* a caixa acompanha o texto, sem avançar sobre a figura */
+  }
+  .hero__lead {
+    max-width: 32rem;
+  }
+  .hero__base {
+    grid-column: 1 / -1;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+}
+
+@media (min-width: 64rem) {
+  .hero__inner {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: 1fr auto;
+  }
+  .hero__copy {
+    grid-column: 1 / span 8;
+    grid-row: 1;
+  }
+  .hero__base {
+    grid-row: 2;
+  }
+}

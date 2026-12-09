@@ -1,0 +1,133 @@
+---
+/**
+ * <head> de todas as páginas: título e descrição (data/seo.ts), canônica, robots, Open Graph,
+ * Twitter Card, ícones, verificações (PUBLIC_*), preload das fontes da primeira dobra e da imagem
+ * do hero, JSON-LD (um @graph de data/schema.ts) e o boot das animações.
+ */
+import '@/styles/global.css';
+import { getImage } from 'astro:assets';
+import { fitWidths, IMAGE_QUALITY } from '@/lib/images';
+import { brand } from '@/data/brand';
+import { publicEnv } from '@/data/config';
+import { PRELOADER_KEY } from '@/scripts/motion/config';
+import { media } from '@/data/media';
+import { absoluteUrl, pages, type PageKey } from '@/data/seo';
+import { baseGraph, pageGraph, toJsonLd } from '@/data/schema';
+
+interface Props {
+  /** Página registrada em data/seo.ts */
+  page: PageKey;
+  /** Nós JSON-LD extras (FAQPage, OfferCatalog…) */
+  schema?: Record<string, unknown>[];
+  /** Fora dos buscadores (404) */
+  noindex?: boolean;
+  /** Pré-carregar a imagem do hero (só na home) */
+  preloadHero?: boolean;
+  /** Preloader na primeira visita da sessão (só na home) */
+  preloader?: boolean;
+}
+
+const { page, schema = [], noindex = false, preloadHero = false, preloader = false } = Astro.props;
+const seo = pages[page];
+const canonical = noindex ? undefined : absoluteUrl(seo.path);
+const ogImage = absoluteUrl('/og-image.jpg');
+const ogImageAlt = `${brand.name} — ${brand.descriptor.toLowerCase()}`;
+const robots = noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1';
+const jsonLd = toJsonLd([...baseGraph(), ...pageGraph(seo), ...schema]);
+const { googleSiteVerification, bingSiteVerification } = publicEnv;
+
+// Preload da imagem do LCP (hero desktop), com o mesmo srcset do <picture> da hero (só versão clara desde 07/12/2026)
+const HERO_W = [960, 1440, 1920, 2880];
+const heroSrc = media['hero-desktop'].src;
+const heroPreloads =
+  preloadHero && heroSrc ? [{ img: await getImage({ src: heroSrc, format: 'avif', quality: IMAGE_QUALITY.avif, widths: fitWidths(HERO_W, heroSrc.width) }) }] : [];
+---
+
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    <meta name="robots" content={robots} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#0a0502" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    {googleSiteVerification && <meta name="google-site-verification" content={googleSiteVerification} />}
+    {bingSiteVerification && <meta name="msvalidate.01" content={bingSiteVerification} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={brand.name} />
+    <meta property="og:title" content={seo.title} />
+    <meta property="og:description" content={seo.description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={seo.title} />
+    <meta name="twitter:description" content={seo.description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    <!-- Fontes da primeira dobra: Geist 500 (H1 do hero, LCP de texto) e Plex Sans 400 (apoio) -->
+    <link rel="preload" href="/fonts/geist-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin />
+    {heroPreloads.map(({ img }) => (
+      <link
+        rel="preload"
+        as="image"
+        type="image/avif"
+        imagesrcset={img.srcSet.attribute}
+        imagesizes="100vw"
+        fetchpriority="high"
+        media="(min-width: 48rem)"
+      />
+    ))}
+
+    <script type="application/ld+json" set:html={jsonLd} />
+    <script is:inline define:vars={{ preloader, key: PRELOADER_KEY }}>
+      var root = document.documentElement;
+      root.classList.add('js');
+      // Preloader só na primeira visita da sessão, decidido antes do 1º paint (sem esperar o JS do site)
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (preloader) {
+        var seen = false;
+        try {
+          seen = sessionStorage.getItem(key) === '1';
+        } catch (e) {}
+        if (!seen && !reduce) root.classList.add('has-preloader');
+        // Home com entrada animada: a header espera o vídeo da hero e entra junto com o título
+        // (header.client.ts). Segurança: aparece em 8s mesmo se as animações não carregarem.
+        if (!reduce) {
+          root.classList.add('header-intro');
+          setTimeout(function () {
+            root.classList.add('header-in');
+          }, 8000);
+        }
+      }
+      // Segurança: libera a primeira dobra mesmo se as animações não carregarem
+      setTimeout(function () {
+        root.classList.add('motion-ready');
+      }, 3000);
+    </script>
+  </head>
+  <body>
+    <slot />
+    <script>
+      import '@/scripts/motion/index';
+    </script>
+  </body>
+</html>

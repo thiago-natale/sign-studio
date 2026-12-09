@@ -1,0 +1,35 @@
+---
+/**
+ * Ícones inline (herdam currentColor). Registro único:
+ * - Phosphor Light (design system §06), copiados como SVG em src/assets/icons/phosphor/ (licença MIT junto);
+ * - ícones próprios (4 serviços e 4 diferenciais) em src/assets/icons/own/: grade de 24px, traço de 1,5px,
+ *   terminais retos, cantos retos ou a 45°.
+ * Decorativos por padrão (aria-hidden): o texto do botão ou do link nomeia a ação.
+ * Uso: <Icon name="arrow-up-right" class="size-5" />
+ */
+import { decorate } from '@/lib/svg';
+import type { IconName } from './icons';
+
+const phosphor = import.meta.glob<string>('/src/assets/icons/phosphor/*.svg', { query: '?raw', import: 'default', eager: true });
+const own = import.meta.glob<string>('/src/assets/icons/own/*.svg', { query: '?raw', import: 'default', eager: true });
+
+interface Props {
+  name: IconName;
+  class?: string;
+  /** Texto para leitores de tela quando o ícone carrega sentido sozinho */
+  title?: string;
+}
+
+const { name, class: className, title } = Astro.props;
+const raw = phosphor[`/src/assets/icons/phosphor/${name}.svg`] ?? own[`/src/assets/icons/own/${name}.svg`];
+if (!raw) throw new Error(`Ícone desconhecido: ${name}`);
+const svg = decorate(raw, {
+  class: ['icon', className].filter(Boolean).join(' '),
+  'aria-hidden': title ? undefined : 'true',
+  role: title ? 'img' : undefined,
+  'aria-label': title,
+  focusable: 'false',
+});
+---
+
+<Fragment set:html={svg} />

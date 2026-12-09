@@ -1,0 +1,205 @@
+/* Roleta — BEM. Padrão: lista (celular, movimento reduzido, sem JS). Com .is-wheel: a roda. */
+.roleta {
+  background-color: var(--surface);
+  color: var(--text);
+}
+.roleta__stage {
+  display: grid;
+  gap: var(--heading-gap);
+  padding-top: var(--section-gap-xl);
+  padding-bottom: var(--section-gap);
+}
+.roleta__head {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+/* Lista */
+.roleta__list {
+  display: grid;
+  border-top: 1px solid var(--border);
+}
+.roleta__item {
+  display: grid;
+  gap: 0.25rem 1rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.roleta__item-answer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.roleta__flag {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  font-size: 0.625rem;
+  vertical-align: middle;
+}
+.roleta__flag[hidden] {
+  display: none;
+}
+@media (min-width: 48rem) {
+  .roleta__item {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
+    align-items: baseline;
+  }
+  .roleta__item-answer {
+    grid-column: 2;
+    justify-self: end;
+  }
+}
+
+/* Roda: oculta até o JS ligar (desktop com movimento) */
+.roleta__wheel {
+  display: none;
+}
+.roleta.is-wheel .roleta__list {
+  /* continua no DOM para leitores de tela */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.roleta.is-wheel .roleta__stage {
+  min-height: 100svh;
+  grid-template-rows: auto 1fr auto;
+  gap: 1.5rem;
+  padding-top: calc(var(--header-h) + 2.5rem);
+  padding-bottom: 2.5rem;
+}
+.roleta.is-wheel .roleta__wheel {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 8fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--gutter);
+  min-height: 0;
+}
+.roleta__side {
+  display: grid;
+  gap: 0.5rem;
+  align-self: center;
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--border);
+}
+.roleta__side--right {
+  justify-items: end;
+  text-align: right;
+}
+.roleta__side .roleta__flag {
+  justify-self: start;
+  margin-left: 0;
+}
+.roleta__window {
+  position: relative;
+  height: 100%;
+  min-height: 22rem;
+  overflow: hidden;
+  /* bordas suaves: as frases somem antes de encostar no topo e na base */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+}
+.roleta__glow {
+  inset: 30% 5%;
+}
+.roleta__track {
+  position: absolute;
+  inset: 0;
+}
+.roleta__phrase {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  margin: 0;
+  text-align: center;
+  color: var(--text-faded);
+  transform-origin: center center;
+  transition: color var(--dur-ui) var(--ease-in-out-cubic);
+  will-change: transform, opacity;
+}
+.roleta__phrase.is-active {
+  color: var(--accent-text);
+}
+
+/* Estado final */
+.roleta__final {
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+  text-align: center;
+}
+.roleta__chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.roleta__chips .chip {
+  text-align: left;
+}
+
+/* Roda: o estado final sobrepõe a base da janela (não reserva altura enquanto está oculto) */
+.roleta.is-wheel .roleta__stage {
+  position: relative;
+  grid-template-rows: auto 1fr;
+}
+.roleta.is-wheel .roleta__final {
+  position: absolute;
+  left: var(--content-px);
+  right: var(--content-px);
+  bottom: 2.5rem;
+}
+
+/* Um brilho por tela: o halo só acende com a seção presa */
+.roleta__glow {
+  transition: opacity var(--dur-ui) var(--ease-in-out-cubic);
+}
+.roleta.is-wheel:not(.is-pinned) .roleta__glow {
+  opacity: 0;
+}
+
+/* A resposta tem 1 ou 2 linhas ("Integrações e automações" quebra): reserva 2 para a lateral não mudar
+   de altura a cada frase (layout shift, qa/audit.cjs). Só na roda: o estado final não usa este bloco. */
+.roleta__side .roleta__answer {
+  /* largura fixa da coluna: alinhado à direita, o texto novo não desloca a caixa (layout shift no celular) */
+  display: block;
+  width: 100%;
+  min-height: 2lh;
+  align-content: start;
+}
+
+/* ---- Roda no celular (caminho B, 30/11/2026): janela em largura total, laterais numa linha abaixo ---- */
+@media (max-width: 63.99rem) {
+  .roleta.is-wheel .roleta__wheel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    row-gap: 1rem;
+  }
+  .roleta.is-wheel .roleta__window {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-height: 18rem;
+  }
+  .roleta.is-wheel .roleta__side--left {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .roleta.is-wheel .roleta__side--right {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .roleta.is-wheel .roleta__stage {
+    padding-top: calc(var(--header-h) + 1.5rem);
+    padding-bottom: 1.5rem;
+  }
+}

@@ -1,0 +1,79 @@
+---
+/**
+ * Imagem de conteúdo a partir de data/media.ts: <picture> com AVIF + WebP (srcset/sizes, width/height).
+ * Montado com getImage, e não com o <Picture> do Astro, para cada formato ter a sua qualidade (IMAGE_QUALITY).
+ * Enquanto o arquivo não existir (placeholder), mostra o bloco provisório decidido em 26/11/2026:
+ * fundo canvas, formas abstratas (curva = ideia, módulo chanfrado = estrutura) em text-faded — não é o
+ * símbolo da marca — e a etiqueta visível "IMAGEM: <id>".
+ */
+import { getImage } from 'astro:assets';
+import { IMAGE_QUALITY } from '@/lib/images';
+import { media, type MediaId } from '@/data/media';
+
+interface Props {
+  id: MediaId;
+  sizes: string;
+  widths?: number[];
+  /** Só na imagem do LCP (hero) */
+  priority?: boolean;
+  class?: string;
+  imgClass?: string;
+  /** Força decorativa mesmo com alt no inventário */
+  decorative?: boolean;
+  [key: string]: unknown;
+}
+
+const {
+  id,
+  sizes,
+  widths = [480, 768, 1080, 1440, 1920],
+  priority = false,
+  class: className,
+  imgClass,
+  decorative = false,
+  ...rest
+} = Astro.props;
+const m = media[id];
+const alt = decorative ? '' : m.alt;
+const maxW = m.src ? Math.min(m.src.width, Math.max(...widths)) : 0;
+const usedWidths = m.src ? widths.filter((w) => w <= m.src!.width) : [];
+const finalWidths = usedWidths.length ? usedWidths : [maxW];
+const set = (format: 'avif' | 'webp') =>
+  getImage({ src: m.src!, format, quality: IMAGE_QUALITY[format], widths: finalWidths, sizes });
+const [avif, webp] = m.src ? await Promise.all([set('avif'), set('webp')]) : [];
+---
+
+{m.src ? (
+  <picture class={['media', className].filter(Boolean).join(' ')} {...rest}>
+    <source type="image/avif" srcset={avif!.srcSet.attribute} sizes={sizes} />
+    <img
+      src={webp!.src}
+      srcset={webp!.srcSet.attribute}
+      sizes={sizes}
+      width={m.src.width}
+      height={m.src.height}
+      alt={alt}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding={priority ? 'sync' : 'async'}
+      fetchpriority={priority ? 'high' : undefined}
+      class={imgClass}
+      aria-hidden={alt ? undefined : 'true'}
+    />
+  </picture>
+) : (
+  <span
+    class:list={['media media-placeholder', className]}
+    style={`--media-ratio: ${m.width} / ${m.height}`}
+    role={alt ? 'img' : undefined}
+    aria-label={alt || undefined}
+    aria-hidden={alt ? undefined : 'true'}
+    data-placeholder={id}
+    {...rest}
+  >
+    <svg class="media-placeholder__shapes" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <path d="M-10 70 C 25 70, 30 25, 70 30 S 95 60, 110 45" fill="none" stroke="currentColor" stroke-width="6" />
+      <path d="M108 26 H138 L150 38 V68 H108 Z" fill="currentColor" />
+    </svg>
+    <span class="media-placeholder__label">IMAGEM: {id}</span>
+  </span>
+)}

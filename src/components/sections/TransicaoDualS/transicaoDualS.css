@@ -1,0 +1,30 @@
+/* Transição Dual S — BEM. Só existe com .is-active (desktop com movimento). Cores por token. */
+.transicao {
+  display: none;
+}
+.transicao.is-active {
+  display: block;
+}
+.transicao__stage {
+  position: relative;
+  height: 100svh;
+  overflow: clip;
+  contain: paint;
+}
+.transicao__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Mesmo fundo da seção anterior (Perguntas: surface do tema claro) */
+.transicao__light {
+  fill: var(--color-light-surface);
+}
+/* Mesmo fundo da seção seguinte (Contato: canvas do tema escuro) */
+.transicao__dark {
+  fill: var(--color-sign-ink);
+}
+/* Roxo oficial do símbolo */
+.transicao__purple {
+  fill: var(--color-sign-purple);
+}
