@@ -20,6 +20,10 @@ interface Props {
   imgClass?: string;
   /** Força decorativa mesmo com alt no inventário */
   decorative?: boolean;
+  /** Direção de arte: outra imagem abaixo de 48rem (celular), composta para aquele recorte */
+  mobile?: MediaId;
+  /** Até onde vale a imagem de `mobile` (largura máxima em rem); padrão 47.99 (celular) */
+  mobileMax?: number;
   [key: string]: unknown;
 }
 
@@ -31,6 +35,8 @@ const {
   class: className,
   imgClass,
   decorative = false,
+  mobile,
+  mobileMax = 47.99,
   ...rest
 } = Astro.props;
 const m = media[id];
@@ -41,10 +47,17 @@ const finalWidths = usedWidths.length ? usedWidths : [maxW];
 const set = (format: 'avif' | 'webp') =>
   getImage({ src: m.src!, format, quality: IMAGE_QUALITY[format], widths: finalWidths, sizes });
 const [avif, webp] = m.src ? await Promise.all([set('avif'), set('webp')]) : [];
+const mob = mobile ? media[mobile] : undefined;
+const MOBILE_QUERY = `(max-width: ${mobileMax}rem)`;
+const mobSet = (format: 'avif' | 'webp') =>
+  getImage({ src: mob!.src!, format, quality: IMAGE_QUALITY[format], widths: [480, 768, 1080, 1440].filter((w) => w <= mob!.src!.width), sizes });
+const [mobAvif, mobWebp] = mob?.src ? await Promise.all([mobSet('avif'), mobSet('webp')]) : [];
 ---
 
 {m.src ? (
   <picture class={['media', className].filter(Boolean).join(' ')} {...rest}>
+    {mobAvif && <source media={MOBILE_QUERY} type="image/avif" srcset={mobAvif.srcSet.attribute} sizes={sizes} />}
+    {mobWebp && <source media={MOBILE_QUERY} type="image/webp" srcset={mobWebp.srcSet.attribute} sizes={sizes} />}
     <source type="image/avif" srcset={avif!.srcSet.attribute} sizes={sizes} />
     <img
       src={webp!.src}

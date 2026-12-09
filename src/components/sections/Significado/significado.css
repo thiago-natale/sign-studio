@@ -120,3 +120,46 @@
     padding-block: calc(var(--header-h) + 2rem) 2rem;
   }
 }
+
+/* Desktop com a v7e (09/12/2026): a imagem já é escura onde há texto (canto do título e lado direito), e as
+   pedras ficam no espaço livre abaixo do botão. O véu forte da esquerda apagava as pedras: aqui fica só um véu
+   leve e as emendas em cima e embaixo com as seções vizinhas. */
+@media (min-width: 64rem) {
+  .significado__scrim {
+    background:
+      linear-gradient(to bottom, var(--canvas) 0%, transparent 15%, transparent 85%, var(--canvas) 100%),
+      linear-gradient(to left, rgb(10 5 2 / 0.55) 0%, rgb(10 5 2 / 0.2) 50%, rgb(10 5 2 / 0.1) 100%);
+  }
+}
+
+/* Celular e tablet com a 11f (09/12/2026): imagem vertical com a cena encostada na direita. Véu mais leve à
+   direita (a esquerda já é escura). */
+@media (max-width: 63.99rem) {
+  /* Na largura da tela, sem ampliar (a seção tem ~1:3 e o recorte jogava a cena para o meio do texto):
+     a cena fica no terço direito, centrada na altura, e a imagem se dissolve no fundo em cima e embaixo */
+  .significado__media img {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: auto;
+    transform: translateY(-50%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  }
+  .significado__scrim {
+    background:
+      linear-gradient(to bottom, var(--canvas) 0%, transparent 10%, transparent 88%, var(--canvas) 100%),
+      linear-gradient(to right, rgb(10 5 2 / 0.6) 0%, rgb(10 5 2 / 0.45) 55%, rgb(10 5 2 / 0.3) 100%);
+  }
+}
+
+/* Tablet: a imagem na largura toda ficaria alta demais e jogaria as pedras sobre o texto; ocupa a metade
+   direita, onde a coluna de texto já não chega com força */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .significado__media img {
+    left: auto;
+    right: 0;
+    width: 55%;
+  }
+}

@@ -18,6 +18,7 @@ export type MediaId =
   | 'manifesto-card-3'
   | 'manifesto-card-4'
   | 'significado'
+  | 'significado-mobile'
   | 'processo-01'
   | 'processo-02'
   | 'processo-03'
@@ -56,7 +57,10 @@ const entries = [
   { id: 'manifesto-card-2', folder: 'manifesto', file: 'manifesto-card-2-v7c-q90', alt: '', width: 3, height: 4 },
   { id: 'manifesto-card-3', folder: 'manifesto', file: 'manifesto-card-3-v7c-q90', alt: '', width: 3, height: 4 },
   { id: 'manifesto-card-4', folder: 'manifesto', file: 'manifesto-card-4-v7c-q90', alt: '', width: 3, height: 4 },
-  { id: 'significado', folder: 'significado', file: 'significado-v7c-q90', alt: '', width: 16, height: 9 },
+  // v7e (09/12/2026): pedras embaixo à esquerda (sob o título), lado direito escuro para a coluna de texto
+  { id: 'significado', folder: 'significado', file: 'significado-v7e-q90', alt: '', width: 16, height: 9 },
+  // Celular (abaixo de 768px, 11f): a névoa sobe pela direita com as duas pedras; os 60% da esquerda escuros para o texto
+  { id: 'significado-mobile', folder: 'significado', file: 'significado-mobile-v7f-q90', alt: '', width: 9, height: 16 },
   {
     id: 'processo-01',
     folder: 'processo',
