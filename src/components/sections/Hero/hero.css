@@ -107,7 +107,9 @@
 /* Celular (07/12/2026): textos no topo e o vídeo 9:16 embaixo. O topo do vídeo é só fundo (~44% da altura),
    então ele sobe por baixo dos botões (margem negativa) e a figura começa logo depois deles. O canvas é o
    fundo do vídeo (#f2f2f4), para emendar sem borda. A ordem visual muda só aqui; no HTML a mídia vem antes. */
-@media (max-width: 47.99rem) {
+/* Tablet em pé (até 1024px) usa o mesmo arranjo (09/12/2026): a imagem horizontal, recortada numa tela
+   alta, jogava a figura sobre o texto. */
+@media (max-width: 47.99rem), (max-width: 63.99rem) and (orientation: portrait) {
   .hero {
     display: grid;
   }
@@ -144,7 +146,7 @@
   }
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 64rem), (min-width: 48rem) and (orientation: landscape) {
   .hero {
     min-height: max(100svh, 40rem);
     display: grid;
@@ -219,5 +221,23 @@
   }
   .hero__base {
     grid-row: 2;
+  }
+}
+
+/* Tablet em pé: o vídeo 9:16 na largura toda ficaria com ~1400px de altura; ocupa 70% à direita e sobe
+   por baixo dos botões na mesma proporção do celular (fundo vazio do topo ≈ 78% da largura do vídeo) */
+@media (min-width: 48rem) and (max-width: 63.99rem) and (orientation: portrait) {
+  .hero__media {
+    width: 70%;
+    justify-self: end;
+    margin-top: -48vw;
+    /* as bordas do vídeo não emendam no canvas do tablet: esfumar a esquerda e a base */
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 30%), linear-gradient(to top, transparent 0%, #000 12%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 0%, #000 30%), linear-gradient(to top, transparent 0%, #000 12%);
+    mask-composite: intersect;
+  }
+  .hero__lead {
+    max-width: 34rem;
   }
 }

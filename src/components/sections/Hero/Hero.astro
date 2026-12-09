@@ -42,8 +42,8 @@ const art =
   <div class="hero__media" data-motion="media" data-motion-hero>
     {art ? (
       <picture>
-        <source media="(min-width: 48rem)" type="image/avif" srcset={art.deskAvif.srcSet.attribute} sizes="100vw" />
-        <source media="(min-width: 48rem)" type="image/webp" srcset={art.deskWebp.srcSet.attribute} sizes="100vw" />
+        <source media="(min-width: 64rem), (min-width: 48rem) and (orientation: landscape)" type="image/avif" srcset={art.deskAvif.srcSet.attribute} sizes="100vw" />
+        <source media="(min-width: 64rem), (min-width: 48rem) and (orientation: landscape)" type="image/webp" srcset={art.deskWebp.srcSet.attribute} sizes="100vw" />
         <source type="image/avif" srcset={art.mobAvif.srcSet.attribute} sizes="100vw" />
         <img
           src={art.mobWebp.src}
@@ -123,7 +123,7 @@ const art =
     var fallback = function () {
       hero.removeAttribute('data-video');
     };
-    var base = window.matchMedia('(min-width: 48rem)').matches ? video.dataset.desk : video.dataset.mob;
+    var base = window.matchMedia('(min-width: 64rem), (min-width: 48rem) and (orientation: landscape)').matches ? video.dataset.desk : video.dataset.mob;
     [
       ['webm', 'video/webm'],
       ['mp4', 'video/mp4'],
