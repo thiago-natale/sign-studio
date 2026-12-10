@@ -5,7 +5,7 @@
  *   Origem (ponto roxo) → Emergência (traço-guia na linha central do 1º S; o contorno acompanha a ponta)
  *   → Formação (área roxa a partir da cauda) → Estruturação (guias a 45° + faces do 2º S encaixam)
  *   → Conexão (faixa diagonal da junção) → Resolução (símbolo íntegro) → cortina sobe.
- * Indicador 0–100% em CSS (@property), sem JS por quadro. Sem GSAP: roda antes do bundle de animações
+ * Assinatura "SIGN STUDIO" (Goldman) sobe letra a letra de baixo da caixa, em CSS. Sem GSAP: roda antes do bundle de animações
  * e não pesa no LCP. Só na primeira visita da sessão e sem movimento reduzido (decidido no <head>, BaseLayout).
  * O fim da formação espera as fontes (máx. +600 ms); "Pular introdução" e Esc encerram na hora.
  * sign:preloader-done sai no INÍCIO da cortina: o hero entra enquanto ela sobe (motion/reveal.ts).
@@ -86,7 +86,7 @@ const guides = [
         <clipPath id="pl-arm" clipPathUnits="userSpaceOnUse"><path d={armD}></path></clipPath>
         <mask id="pl-m-contour" maskUnits="userSpaceOnUse" x="0" y="100" width="1000" height="700">
           <path class="pl-draw pl-m-main" d={mainD} stroke-width="64" pathLength="1"></path>
-          <path class="pl-draw pl-m-inner" d={innerD} stroke-width="40" pathLength="1"></path>
+          <path class="pl-draw pl-m-inner" d={innerD} stroke-width="72" pathLength="1"></path>
         </mask>
         <mask id="pl-m-fill" maskUnits="userSpaceOnUse" x="0" y="100" width="1000" height="700">
           <circle class="pl-m-fill" cx={tail[0]} cy={tail[1]} r="320" fill="#fff"></circle>
@@ -137,10 +137,20 @@ const guides = [
       </g>
     </svg>
 
-    <div class="preloader__progress" aria-hidden="true">
-      <span class="preloader__pct"></span>
-      <span class="preloader__track"><span class="preloader__bar"></span></span>
-    </div>
+    <!-- Assinatura: cada letra sobe de baixo da própria caixa (máscara por overflow) -->
+    <p class="preloader__signature" aria-hidden="true">
+      {
+        'SIGN STUDIO'.split('').map((ch, i) =>
+          ch === ' ' ? (
+            <span class="preloader__space"></span>
+          ) : (
+            <span class="preloader__mask">
+              <span class="preloader__char" style={`--i:${i}`}>{ch}</span>
+            </span>
+          ),
+        )
+      }
+    </p>
   </div>
   <p class="sr-only" role="status">Carregando Sign Studio</p>
   <button type="button" class="preloader__skip" data-preloader-skip>Pular introdução</button>
@@ -180,14 +190,17 @@ const guides = [
       if (e.key === 'Escape') leave();
     }
 
-    // Fim da formação: sai assim que as fontes estiverem prontas (o título do hero depende delas)
-    el.querySelector('.pl-final').addEventListener('animationend', function () {
+    // Fim da assinatura (última letra, depois do símbolo íntegro): sai assim que as fontes estiverem prontas
+    var chars = el.querySelectorAll('.preloader__char');
+    chars[chars.length - 1].addEventListener('animationend', function () {
       var fonts = document.fonts && document.fonts.ready;
-      if (!fonts) return leave();
-      Promise.race([fonts, new Promise((r) => setTimeout(r, 600))]).then(leave, leave);
+      if (!fonts) return setTimeout(leave, 250);
+      Promise.race([fonts, new Promise((r) => setTimeout(r, 600))]).then(function () {
+        setTimeout(leave, 250);
+      }, leave);
     });
     el.querySelector('[data-preloader-skip]').addEventListener('click', leave);
     document.addEventListener('keydown', onKey);
-    cap = setTimeout(leave, 3500); // segurança: aba em segundo plano, animação interrompida
+    cap = setTimeout(leave, 4800); // segurança: aba em segundo plano, animação interrompida
   })();
 </script>

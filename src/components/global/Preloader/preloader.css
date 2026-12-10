@@ -4,12 +4,6 @@
  * Linha do tempo (ms): origem 0 · traço 150–860 · contorno 200–910 · olho 640–980 · área roxa 820–1240
  * · guias 980–1520 · faces 1160–1750 · junção 1600–1900 · símbolo íntegro 1950–2100.
  */
-@property --pl-p {
-  syntax: '<integer>';
-  inherits: false;
-  initial-value: 0;
-}
-
 .preloader {
   display: none;
 }
@@ -39,7 +33,7 @@ html.has-preloader .preloader,
   gap: 1.75rem;
 }
 .preloader__symbol {
-  width: min(22rem, 72vw);
+  width: min(15rem, 54vw);
   height: auto;
   overflow: visible;
 }
@@ -112,39 +106,31 @@ html.has-preloader .preloader,
   --pl-in-out-sine: cubic-bezier(0.37, 0, 0.63, 1);
 }
 
-/* ---------- Indicador 0–100% (progresso da formação) ---------- */
-.preloader__progress {
+/* ---------- Assinatura "SIGN STUDIO": letras sobem de baixo da própria caixa ---------- */
+.preloader__signature {
   display: flex;
-  align-items: center;
-  gap: 0.875rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
+  margin: 0;
+  font-family: var(--font-brand);
+  font-weight: 400;
+  font-size: clamp(1.25rem, 5vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text);
 }
-.preloader__pct {
-  min-width: 2.75rem;
-  text-align: right;
-  counter-reset: pl var(--pl-p);
-  animation: pl-count 2100ms linear both;
-}
-.preloader__pct::before {
-  content: counter(pl) '%';
-}
-.preloader__track {
-  position: relative;
-  width: 7.5rem;
-  height: 1px;
+.preloader__mask {
+  display: inline-block;
   overflow: hidden;
-  background: var(--border);
+  padding-block: 0.08em;
 }
-.preloader__bar {
-  position: absolute;
-  inset: 0;
-  background: var(--accent-text);
-  transform-origin: left center;
-  animation: pl-bar 2100ms linear both;
+.preloader__space {
+  width: 0.5em;
+}
+.preloader__char {
+  display: inline-block;
+  /* começa quando o símbolo íntegro termina (1950 + 150 ms) */
+  animation: pl-rise 520ms var(--ease-out-expo) calc(2100ms + var(--i) * 35ms) both;
 }
 
 /* ---------- Pular introdução ---------- */
@@ -204,14 +190,9 @@ html.has-preloader .preloader,
     opacity: 0;
   }
 }
-@keyframes pl-count {
-  to {
-    --pl-p: 100;
-  }
-}
-@keyframes pl-bar {
+@keyframes pl-rise {
   from {
-    transform: scaleX(0);
+    transform: translateY(110%);
   }
 }
 @keyframes pl-curtain {
