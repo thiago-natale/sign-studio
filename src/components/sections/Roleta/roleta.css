@@ -190,6 +190,18 @@
     grid-row: 1;
     min-height: 18rem;
   }
+  /* telas baixas/estreitas: o cabeçalho quebra em 3 linhas e a roda passaria da tela */
+  @media (max-width: 23.99rem), (max-height: 44rem) {
+    .roleta.is-wheel .roleta__window {
+      min-height: 13rem;
+    }
+  }
+  .roleta.is-wheel .roleta__side {
+    /* as duas caixas na mesma altura: a resposta quebra em 2 linhas e a contagem não */
+    align-self: stretch;
+    align-content: start;
+    min-width: 0;
+  }
   .roleta.is-wheel .roleta__side--left {
     grid-column: 1;
     grid-row: 2;
@@ -197,6 +209,10 @@
   .roleta.is-wheel .roleta__side--right {
     grid-column: 2;
     grid-row: 2;
+  }
+  .roleta.is-wheel .roleta__side .roleta__answer {
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
   .roleta.is-wheel .roleta__stage {
     padding-top: calc(var(--header-h) + 1.5rem);
