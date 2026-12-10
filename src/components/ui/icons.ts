@@ -22,6 +22,9 @@ export const iconNames = [
   'dif-design-engenharia',
   'dif-tecnologia-negocio',
   'dif-forma-funcao',
+  'contato-whatsapp',
+  'contato-email',
+  'rede-instagram',
 ] as const;
 
 export type IconName = (typeof iconNames)[number];

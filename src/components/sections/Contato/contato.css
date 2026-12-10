@@ -25,30 +25,6 @@
 .contato__title {
   max-width: 14ch;
 }
-.contato__channels {
-  display: grid;
-  gap: 0;
-  margin-top: 2.5rem;
-  border-top: 1px solid var(--border);
-}
-.contato__channel {
-  display: grid;
-  gap: 0.25rem;
-  padding-block: 1rem;
-  border-bottom: 1px solid var(--border);
-  color: var(--text);
-  text-decoration: none;
-}
-.contato__channel-value {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  overflow-wrap: anywhere;
-}
-.contato__channel:hover .contato__channel-value,
-.contato__channel:focus-visible .contato__channel-value {
-  color: var(--accent-text);
-}
 /* O que acontece depois: 3 linhas simples, separadas por um fio (sem números) */
 .contato__next {
   margin-top: 3rem;
@@ -79,8 +55,20 @@
 }
 .contato__form {
   display: grid;
-  gap: 1.25rem;
+  /* o aviso de erro (1 linha) ocupa o vão entre os campos: o card não muda de altura quando ele surge,
+     então o pin (altura inline) não precisa ser remedido */
+  gap: 1.75rem;
   margin-top: 1.5rem;
+}
+.contato__form .field {
+  position: relative;
+}
+.contato__form .field__error {
+  position: absolute;
+  top: calc(100% + 0.125rem);
+  left: 0;
+  right: 0;
+  line-height: 1.25;
 }
 .contato__hp {
   position: absolute;
@@ -106,14 +94,6 @@
     align-content: center;
     padding-block: calc(var(--header-h) + 1rem) 1rem;
   }
-  .contato__channels {
-    grid-template-columns: auto 1fr;
-    column-gap: 3rem;
-    margin-top: 2rem;
-  }
-  .contato__channel-value {
-    white-space: nowrap;
-  }
   .contato__next {
     margin-top: 2rem;
   }
@@ -124,7 +104,7 @@
     padding: 1.25rem 2rem;
   }
   .contato__form {
-    gap: 1rem;
+    gap: 1.5rem;
     margin-top: 1.25rem;
   }
 }

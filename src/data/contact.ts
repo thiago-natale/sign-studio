@@ -3,6 +3,7 @@
  * O número é guardado uma vez (E.164); as versões de exibição são calculadas.
  * Usado em: botões de WhatsApp, contato, header, rodapé, FAQ, páginas legais, schema e llms.txt.
  */
+import type { IconName } from '@/components/ui/icons';
 import { formatPhone, formatPhoneIntl } from '@/lib/format';
 import type { ServiceId } from './services';
 
@@ -53,3 +54,24 @@ export function whatsappLink(message: string = messages.general): string {
 export function mailtoLink(subject = 'Projeto pelo site da Sign Studio'): string {
   return `mailto:${email}?subject=${encodeURIComponent(subject)}`;
 }
+
+/**
+ * Redes sociais. Para incluir outra rede, adicione um item aqui: o rodapé lista todas.
+ * `handle` é o texto exibido; `label` nomeia a rede.
+ */
+export const socials: readonly {
+  id: string;
+  label: string;
+  handle: string;
+  url: string;
+  /** Ícone pequeno à esquerda do link (registro em components/ui/icons.ts) */
+  icon: IconName;
+}[] = [
+  {
+    id: 'instagram',
+    label: '',
+    handle: '@signstudiooficial',
+    url: 'https://www.instagram.com/signstudiooficial/',
+    icon: 'rede-instagram',
+  },
+];

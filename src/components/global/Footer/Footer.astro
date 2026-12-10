@@ -7,7 +7,7 @@
 import Icon from '@/components/ui/Icon.astro';
 import Logo from '@/components/ui/Logo.astro';
 import { brand } from '@/data/brand';
-import { email, mailtoLink, phone, responseTimeLabel, whatsappLink } from '@/data/contact';
+import { email, mailtoLink, phone, responseTimeLabel, socials, whatsappLink } from '@/data/contact';
 import { copyrightYear } from '@/data/legal';
 import { cityDisplay, serviceArea } from '@/data/location';
 import { anchorHref, anchors, footerNav, legalNav } from '@/data/navigation';
@@ -29,9 +29,7 @@ const { onHome = true } = Astro.props;
     </div>
 
     <nav class="footer__col" aria-labelledby="footer-nav" data-motion="col">
-      <h2 id="footer-nav" class="footer__title type-eyebrow">
-        Navegação
-      </h2>
+      <h2 id="footer-nav" class="footer__title type-eyebrow">Navegação</h2>
       <ul class="footer__list">
         {footerNav.map((item) => (
           <li>
@@ -60,19 +58,33 @@ const { onHome = true } = Astro.props;
       <h2 class="footer__title type-eyebrow">Contato</h2>
       <ul class="footer__list">
         <li>
-          <a class="footer__link" href={whatsappLink()} target="_blank" rel="noopener noreferrer">
-            WhatsApp {phone.display}
+          <a class="footer__link footer__ext" href={whatsappLink()} target="_blank" rel="noopener noreferrer">
+            <Icon name="contato-whatsapp" class="footer__ext-lead" />
+            <span class="footer__ext-text">{phone.display}</span>
+            <Icon name="arrow-up-right" class="footer__ext-arrow" />
             <span class="sr-only"> (abre em nova aba)</span>
           </a>
         </li>
         <li>
-          <a class="footer__link" href={mailtoLink()}>
-            {email}
+          <a class="footer__link footer__ext" href={mailtoLink()}>
+            <Icon name="contato-email" class="footer__ext-lead" />
+            <span class="footer__ext-text">{email}</span>
+            <Icon name="arrow-up-right" class="footer__ext-arrow" />
           </a>
         </li>
-        <li class="footer__note">{cityDisplay} · {serviceArea}</li>
-        <li class="footer__note">{responseTimeLabel}</li>
+        {socials.map((s) => (
+          <li>
+            <a class="footer__link footer__ext" href={s.url} target="_blank" rel="noopener noreferrer">
+              <Icon name={s.icon} class="footer__ext-lead" />
+              <span class="footer__ext-text">{s.label} {s.handle}</span>
+              <Icon name="arrow-up-right" class="footer__ext-arrow" />
+              <span class="sr-only"> (abre em nova aba)</span>
+            </a>
+          </li>
+        ))}
       </ul>
+      <p class="footer__note">{cityDisplay} · {serviceArea}</p>
+      <p class="footer__note">{responseTimeLabel}</p>
     </div>
   </div>
 

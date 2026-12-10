@@ -21,7 +21,7 @@
 }
 @media (min-width: 64rem) {
   .footer__grid {
-    grid-template-columns: minmax(0, 4fr) repeat(3, minmax(0, 2.5fr));
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2.25fr) minmax(0, 2.25fr) minmax(0, 3.5fr);
   }
   .footer__brand {
     grid-column: auto;
@@ -52,7 +52,7 @@
   background-size: 100% 1px;
 }
 .footer__note {
-  padding-block: 0.5rem;
+  margin-top: 0.75rem;
   color: var(--text-secondary);
   font-size: 0.875rem;
 }
@@ -88,4 +88,41 @@
 }
 .footer__top:focus-visible {
   clip-path: none;
+}
+
+
+/* Links de contato (externos): ícone pequeno à esquerda, texto e seta ↗ no fim.
+   No hover/foco a seta gira 45° (↗ → →), o mesmo giro dos botões primários. */
+.footer__ext {
+  gap: 0.625rem;
+  background-image: none;
+}
+.footer__ext-lead {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--text-secondary);
+}
+.footer__ext-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.footer__ext-arrow {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  transition: transform var(--dur-ui) var(--ease-out-quart);
+}
+@media (hover: hover) {
+  .footer__ext:hover .footer__ext-arrow {
+    transform: rotate(45deg);
+  }
+}
+.footer__ext:focus-visible .footer__ext-arrow {
+  transform: rotate(45deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer__ext-arrow {
+    transition: none;
+  }
 }

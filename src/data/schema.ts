@@ -9,7 +9,7 @@
  * Arquivo DERIVADO: só monta nós a partir dos outros arquivos de data/, sem valores próprios.
  */
 import { brand } from './brand';
-import { email, phone, whatsappLink } from './contact';
+import { email, phone, socials, whatsappLink } from './contact';
 import type { FaqItem } from './faq';
 import { legal } from './legal';
 import { areaServed, location } from './location';
@@ -53,6 +53,7 @@ export function baseGraph(): Node[] {
       image: absoluteUrl('/og-image.jpg'),
       telephone: phone.international,
       email,
+      sameAs: socials.map((s) => s.url),
       ...(!legal.placeholder && legal.cnpj ? { taxID: legal.cnpj, legalName: legal.companyName } : {}),
       contactPoint: {
         '@type': 'ContactPoint',
