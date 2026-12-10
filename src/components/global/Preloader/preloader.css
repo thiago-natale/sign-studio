@@ -30,7 +30,7 @@ html.has-preloader .preloader,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.75rem;
+  gap: 0;
 }
 .preloader__symbol {
   width: min(15rem, 54vw);
@@ -109,7 +109,8 @@ html.has-preloader .preloader,
 /* ---------- Assinatura "SIGN STUDIO": letras sobem de baixo da própria caixa ---------- */
 .preloader__signature {
   display: flex;
-  margin: 0;
+  /* o viewBox do símbolo tem folga embaixo: a margem negativa a compensa */
+  margin: -0.5rem 0 0;
   font-family: var(--font-brand);
   font-weight: 400;
   font-size: clamp(1.25rem, 5vw, 1.75rem);
